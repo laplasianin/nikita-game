@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>Никита: Тише, горы!</title>
+<meta name="claude:search" content="A humorous 8-bit adventure platformer in Russian, English and Spanish with a world map, eight long levels, five bosses, unlockable abilities, a shop camp and hidden secrets. The hero strums a guitar in time with the chiptune music to make enemies dance, climbs flooding cellars, explores a key-and-door dungeon, flips gravity and faces a grumpy mountain. Colourful pixel art, keyboard, gamepad and touch controls.">
+<meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
+<style>
+html,body{margin:0;height:100%;background:#0c0a10;overflow:hidden;overscroll-behavior:none;touch-action:none;user-select:none;-webkit-user-select:none}
+body{display:grid;place-items:center}
+canvas{image-rendering:pixelated;display:block;grid-area:1/1}
+#pad{display:none;grid-area:1/1;position:fixed;inset:auto 0 0;justify-content:space-between;align-items:end;padding:14px;pointer-events:none}
+#pad div{display:grid;grid-template-columns:62px 62px;gap:8px 10px;justify-items:center;align-items:end}
+#pad button{pointer-events:auto;width:62px;height:62px;border:3px solid #0c0a10;border-radius:14px;background:#fff4dccc;color:#2a1c30;font:700 24px monospace;touch-action:none}
+#pad .a{background:#e8417acc;color:#fff}#pad .b{background:#a8e85ccc}#pad .d{background:#8acceecc}#pad .s{height:44px;font-size:18px}
+@media(pointer:coarse){#pad{display:flex}}
+@media(pointer:coarse) and (orientation:portrait){canvas{align-self:start;margin-top:12vh}}
+</style>
+</head>
+<body>
+<canvas id="game" aria-label="Игра «Никита: Тише, горы!»"></canvas>
+<div id="pad"><div><button data-k="esc" class="s" aria-label="Пауза">II</button><button data-k="d" class="s" aria-label="Вниз">↓</button><button data-k="l" aria-label="Влево">←</button><button data-k="r" aria-label="Вправо">→</button></div><div><button data-k="c" class="s b" aria-label="Глоток">C</button><button data-k="h" class="s d" aria-label="Рывок">»</button><button data-k="x" class="a" aria-label="Струны">♪</button><button data-k="j" aria-label="Прыжок">↑</button></div></div>
+<script src="js/font.js"></script>
+<script src="js/i18n.js"></script>
+<script src="js/hero-sprites.js"></script>
+<script src="js/art.js"></script>
+<script src="js/art2.js"></script>
+<script src="js/audio.js"></script>
+<script src="js/levels.js"></script>
+<script src="js/world.js"></script>
+<script src="js/boss.js"></script>
+<script src="js/game.js"></script>
+</body>
+</html>
