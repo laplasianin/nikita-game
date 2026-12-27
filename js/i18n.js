@@ -324,6 +324,7 @@ ENTER войти|ENTER to go in|ENTER entrar
 Разбежались!|They ran away!|¡Se escaparon!
 Полна голова!|Head is full!|¡Cabeza llena!
 Живой звук? Ну-ну. Мелодия на тебе. Промажешь, будет тишина. Неловкая.|Live sound? Sure. The melody is on you. Miss it and there's silence. Awkward silence.|¿Sonido en vivo? Ya, ya. La melodía es tuya. Si fallas, silencio. Incómodo.
+Жми Q S L P, когда нота дойдёт до линии|Press Q S L P when the note reaches the line|Pulsa Q S L P cuando la nota llegue a la línea
 Жми стрелку, когда нота дойдёт до линии|Press the arrow when the note reaches the line|Pulsa la flecha cuando la nota llegue a la línea
 Мелодию играешь ты: промах, и она молчит|You play the melody: miss and it goes silent|Tú tocas la melodía: si fallas, se calla
 Серия без ошибок приводит в группу бас и клавиши|A clean streak brings in the bass and keys|Una racha limpia suma el bajo y los teclados

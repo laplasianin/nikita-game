@@ -5,8 +5,9 @@ const KEYS = { ArrowLeft: 'l', KeyA: 'l', ArrowRight: 'r', KeyD: 'r', ArrowDown:
 const held = {}, hit = {}, padWas = {};
 function press(k) { if (!held[k]) hit[k] = 1; held[k] = 1; Sound.init(); }
 const release = k => { held[k] = 0; };
-addEventListener('keydown', e => { const k = KEYS[e.code]; if (e.ctrlKey || e.metaKey || e.altKey) return; if (!k) { if (scene === Title && !Title.woke && e.key.length === 1) { Title.woke = true; Sound.init(); } return; } e.preventDefault(); if (!e.repeat) press(k); });
-addEventListener('keyup', e => { const k = KEYS[e.code]; if (k) release(k); });
+const laneKey = code => scene === Mini && Mini.st === 'play' && !Mini.paused && Mini.g.qslp ? QSLP[code] : 0; // P здесь нота, а не пауза
+addEventListener('keydown', e => { const k = laneKey(e.code) || KEYS[e.code]; if (e.ctrlKey || e.metaKey || e.altKey) return; if (!k) { if (scene === Title && !Title.woke && e.key.length === 1) { Title.woke = true; Sound.init(); } return; } e.preventDefault(); if (!e.repeat) press(k); });
+addEventListener('keyup', e => { for (const k of [KEYS[e.code], QSLP[e.code]]) if (k) release(k); });
 addEventListener('blur', () => { for (const k in held) held[k] = 0; if (scene === Mini) Mini.pause(true); if (scene === Play && !Play.paused && !Play.shop && !Play.done && !G.cut && !G.w.gift && !fadeTo) Play.pause(true); });
 document.addEventListener('visibilitychange', () => Sound.pause(document.hidden || (scene === Play && !!Play.paused) || (scene === Mini && Mini.paused)));
 for (const n of ['pointerup', 'touchend']) addEventListener(n, () => Sound.init()); // iOS разрешает звук только на отпускании

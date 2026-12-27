@@ -1,10 +1,11 @@
 // Мини-уровни между большими: необязательные, короткие, у каждого своя механика. Прохождение не блокируют.
 const LANE = ['l', 'd', 'up', 'r'], LANE_CH = ['←', '↓', '↑', '→'], LANE_COL = ['#ff5f8f', '#4ac8f0', '#a8e85c', '#ffd84a'];
+const QSLP = { KeyQ: 'l', KeyS: 'd', KeyL: 'up', KeyP: 'r' }, LANE_KEY = ['Q', 'S', 'L', 'P']; // по два пальца на руку; стрелки тоже работают
 const lanesHit = () => LANE.map((k, i) => hit[k] || (i === 2 && hit.j) ? i : -1).filter(i => i >= 0); // ПРОБЕЛ и кнопка ↑ на телефоне — тоже «вверх»
-function arrowBox(x, y, lane, { ghost, s = 1, dim } = {}) {
+function arrowBox(x, y, lane, { ghost, s = 1, dim, ch = LANE_CH } = {}) {
   const w = 24 * s, h = 18 * s, col = LANE_COL[lane]; x = Math.round(x - w / 2); y = Math.round(y - h / 2);
   c.fillStyle = INK; c.fillRect(x - 1, y - 1, w + 2, h + 2); c.fillStyle = ghost ? '#3a3450' : dim ? '#6a6480' : col; c.fillRect(x, y, w, h); if (!ghost && !dim) { c.fillStyle = 'rgba(255,255,255,.45)'; c.fillRect(x, y, w, 2 * s); }
-  text(c, LANE_CH[lane], x + w / 2, y + h / 2 - 4 * s, ghost ? col : INK, { align: 'center', scale: s });
+  text(c, ch[lane], x + w / 2, y + h / 2 - 4 * s, ghost ? col : INK, { align: 'center', scale: s });
 }
 function floorTiles(theme, y0 = 236, cam = 0) { const ts = ART.tiles[theme], o = Math.floor(cam / 16); for (let i = 0; i < 32; i++) for (let y = 0; y0 + y * 16 < VH; y++) c.drawImage(ts[y ? 15 : 14][((i + o) * 3 + y) & 3], (i + o) * 16 - Math.round(cam), y0 + y * 16); }
 const hopY = (b, ph = 0) => Math.round(Math.abs(Math.sin((b + ph) * Math.PI)) * 5);
@@ -77,8 +78,8 @@ const MINIS = {
 
   // Концерт: мелодию песни играешь ты, группа подключается, когда попадаешь
   rock: {
-    name: 'Козлиный рок', after: 'c2', song: 'rock', unit: '%', goals: [40, 65, 88], who: 'dj', line: 'Живой звук? Ну-ну. Мелодия на тебе. Промажешь, будет тишина. Неловкая.',
-    how: ['Жми стрелку, когда нота дойдёт до линии', 'Мелодию играешь ты: промах, и она молчит', 'Серия без ошибок приводит в группу бас и клавиши'],
+    name: 'Козлиный рок', after: 'c2', qslp: 1, ch: matchMedia('(pointer:coarse)').matches ? LANE_CH : LANE_KEY, song: 'rock', unit: '%', goals: [40, 65, 88], who: 'dj', line: 'Живой звук? Ну-ну. Мелодия на тебе. Промажешь, будет тишина. Неловкая.',
+    how: [matchMedia('(pointer:coarse)').matches ? 'Жми стрелку, когда нота дойдёт до линии' : 'Жми Q S L P, когда нота дойдёт до линии', 'Мелодию играешь ты: промах, и она молчит', 'Серия без ошибок приводит в группу бас и клавиши'],
     init(m) {
       const S = Sound.SONGS.rock; m.notes = []; m.hits = m.extra = m.combo = m.max = 0; m.crowd = 0;
       S.bars.forEach((bar, k) => { const ns = bar.filter(e => e.n), u = [...new Set(ns.map(e => e.n))].sort((a, z) => a - z); for (const e of ns) { e.auto = k < 6 && e.t % 4 !== 0; if (!e.auto) m.notes.push({ b: k * 4 + e.t / 4, lane: u.length < 2 ? 1 : Math.round(u.indexOf(e.n) * 3 / (u.length - 1)), n: e.n, len: e.l, st: 0 }); } }); m.end = S.bars.length * 4;
@@ -94,9 +95,9 @@ const MINIS = {
       c.fillStyle = INK; c.fillRect(0, 196, VW, 74); c.fillStyle = '#5a3a6c'; c.fillRect(0, 198, VW, 8); img(c, ART.amp[b % 1 < .3 ? 1 : 0], 26, 198); img(c, ART.amp[b % 1 < .3 ? 1 : 0], 454, 198);
       drawHeroAt(c, 'b', m.str ? 12 + m.sn % 4 : 12, 88, 199, false, shortsK()); [['goat', 356, 0], ['ezh', 390, 1], ['bat', 424, 2]].forEach(([k, x, need]) => { const on = (m.lay || 0) > need; c.globalAlpha = on ? 1 : .35; img(c, danceOf(k, on ? b * 2 : 0), x, 198 - (on ? hopY(b, need * .3) : 0) - (k === 'bat' ? 20 : 0), true); c.globalAlpha = 1; });
       for (let i = 0; i < 17; i++) { const k = ['goat', 'babka', 'dush', 'ezh', 'sloth', 'muh'][i % 6]; img(c, danceOf(k, b + i), 8 + i * 29, 284 - Math.round(hopY(b, rnd(i)) * (.4 + m.crowd * 2)), i & 1); }
-      c.fillStyle = 'rgba(12,10,16,.78)'; c.fillRect(158, 0, 164, 232); for (let i = 0; i < 4; i++) { const x = 180 + i * 40; c.fillStyle = 'rgba(255,255,255,.12)'; c.fillRect(x - 1, 0, 2, 212); const f = m.flash && m.flash[0] === i ? frame - m.flash[1] : 99; if (f < 8) { c.globalAlpha = .3 - f * .035; c.fillStyle = LANE_COL[i]; c.fillRect(x - 19, 0, 38, 212); c.globalAlpha = 1; } arrowBox(x, 212 + (f < 5 ? 2 : 0), i, { ghost: 1 }); }
+      c.fillStyle = 'rgba(12,10,16,.78)'; c.fillRect(158, 0, 164, 232); for (let i = 0; i < 4; i++) { const x = 180 + i * 40; c.fillStyle = 'rgba(255,255,255,.12)'; c.fillRect(x - 1, 0, 2, 212); const f = m.flash && m.flash[0] === i ? frame - m.flash[1] : 99; if (f < 8) { c.globalAlpha = .3 - f * .035; c.fillStyle = LANE_COL[i]; c.fillRect(x - 19, 0, 38, 212); c.globalAlpha = 1; } arrowBox(x, 212 + (f < 5 ? 2 : 0), i, { ghost: 1, ch: this.ch }); }
       for (let k = Math.ceil(b); k < b + 4.5; k++) { c.fillStyle = k % 4 ? 'rgba(255,255,255,.1)' : 'rgba(255,255,255,.28)'; c.fillRect(160, Math.round(212 - (k - b) * 48), 160, 1); }
-      for (const n of m.notes) { const y = 212 - (n.b - b) * 48; if (y < -10 || n.st === 1 || y > 236) continue; arrowBox(180 + n.lane * 40, y, n.lane, { dim: n.st === 2 }); }
+      for (const n of m.notes) { const y = 212 - (n.b - b) * 48; if (y < -10 || n.st === 1 || y > 236) continue; arrowBox(180 + n.lane * 40, y, n.lane, { dim: n.st === 2, ch: this.ch }); }
       if (b < 8) text(c, b < 4 ? 'Приготовься...' : String(8 - Math.floor(b)), 240, 90, '#ffd84a', { align: 'center', line: INK, scale: b < 4 ? 1 : 3 }); else if (m.combo > 2) { text(c, '×' + m.combo, 88, 108, m.lay === 3 ? '#ffd84a' : '#ffffff', { align: 'center', line: INK, scale: 2 }); }
     },
   },
