@@ -294,6 +294,8 @@ ENTER войти|ENTER to go in|ENTER entrar
 Точно стереть?|Erase it all?|¿Borrar todo?
 НИКИТА|NIKITA|NIKITA
 ТИШЕ, ГОРЫ!|HUSH, MOUNTAINS!|¡SILENCIO, MONTAÑAS!
+Нажми любую клавишу|Press any key|Pulsa cualquier tecla
+Коснись экрана|Tap the screen|Toca la pantalla
 Выбери пункт меню|Tap a menu item|Toca una opción
 ENTER играть   ← → выбор   M звук   L язык|ENTER play   ← → select   M sound   L language|ENTER jugar   ← → elegir   M sonido   L idioma
 18+  Трюки выполнял профессионал в шортах|18+  Stunts performed by a professional in shorts|18+  Acrobacias de un profesional en pantalón corto
