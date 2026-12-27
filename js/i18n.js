@@ -294,6 +294,71 @@ ENTER войти|ENTER to go in|ENTER entrar
 Точно стереть?|Erase it all?|¿Borrar todo?
 НИКИТА|NIKITA|NIKITA
 ТИШЕ, ГОРЫ!|HUSH, MOUNTAINS!|¡SILENCIO, MONTAÑAS!
+Джем у костра|Campfire Jam|Jam en la hoguera
+Ленивцепад|Slothfall|Lluvia de perezosos
+Козлиный рок|Goat Rock|Rock caprino
+Бар «У Бориса»|Boris's Bar|El bar de Boris
+Не буди Аркадьевну|Don't Wake Madame|No la despiertes
+Покажу рифф, а ты повтори. Собьёшься, сделаем вид, что это джаз.|I show you a riff, you repeat it. If you slip, we'll call it jazz.|Te enseño un riff y lo repites. Si fallas, diremos que es jazz.
+Слушай такт, потом повтори его стрелками|Listen to a bar, then repeat it with arrows|Escucha un compás y repítelo con flechas
+Нажимай в том же ритме, что и друг|Press in the same rhythm as your friend|Pulsa con el mismo ritmo que tu amigo
+Дальше стрелки прячутся: играй по памяти|Later the arrows hide: play from memory|Luego las flechas se esconden: toca de memoria
+Проба пера|First Try|Primer intento
+Козлиная рысь|Goat Trot|Trote de cabra
+Ленивый блюз|Lazy Blues|Blues perezoso
+Лесенка в палатку|Stairway to the Tent|Escalera a la tienda
+Ежовый панк|Hedgehog Punk|Punk del erizo
+Тихий час наоборот|Quiet Hours in Reverse|Silencio al revés
+Два шага до рассола|Two Steps to Pickles|A dos pasos del caldo
+Соседи, простите|Sorry, Neighbours|Perdón, vecinos
+Приготовься...|Get ready...|Prepárate...
+Повторяй!|Your turn!|¡Te toca!
+Слушай!|Listen!|¡Escucha!
+Чисто!|Perfect!|¡Perfecto!
+Почти!|Almost!|¡Casi!
+Это джаз!|That's jazz!|¡Es jazz!
+Мы тут на ветке висели. Ветка кончилась. Лови!|We were hanging on a branch. The branch is over. Catch!|Colgábamos de una rama. Se acabó la rama. ¡Atrápanos!
+← → бегай и лови ленивцев головой|← → run and catch sloths on your head|← → corre y atrapa perezosos con la cabeza
+Относи башню в палатку или к костру: чем выше, тем больше очков|Take the tower to the tent or campfire: taller means more points|Lleva la torre a la tienda o a la hoguera: más alta, más puntos
+Ёж рушит башню. Медиатор: +2|A hedgehog topples the tower. A pick: +2|El erizo derriba la torre. Púa: +2
+Разбежались!|They ran away!|¡Se escaparon!
+Полна голова!|Head is full!|¡Cabeza llena!
+Живой звук? Ну-ну. Мелодия на тебе. Промажешь, будет тишина. Неловкая.|Live sound? Sure. The melody is on you. Miss it and there's silence. Awkward silence.|¿Sonido en vivo? Ya, ya. La melodía es tuya. Si fallas, silencio. Incómodo.
+Жми стрелку, когда нота дойдёт до линии|Press the arrow when the note reaches the line|Pulsa la flecha cuando la nota llegue a la línea
+Мелодию играешь ты: промах, и она молчит|You play the melody: miss and it goes silent|Tú tocas la melodía: si fallas, se calla
+Серия без ошибок приводит в группу бас и клавиши|A clean streak brings in the bass and keys|Una racha limpia suma el bajo y los teclados
+Бас вошёл!|Bass is in!|¡Entra el bajo!
+Клавиши вошли!|Keys are in!|¡Entran los teclados!
+ВСЯ ГРУППА!|FULL BAND!|¡TODA LA BANDA!
+Ой...|Oops...|Uy...
+Постой за стойкой минутку. Гости вежливые, пока не хотят пить.|Mind the bar for a minute. The guests are polite until they're thirsty.|Atiende la barra un minuto. Son educados hasta que tienen sed.
+↑ ↓ выбрать стол, [X] пустить бутылку|↑ ↓ to pick a table, [X] to slide a bottle|↑ ↓ elegir mesa, [X] lanzar botella
+Не подпускай гостей к стойке и не бросай впустую|Keep guests away from the bar and don't waste bottles|Que no lleguen a la barra, y no lances en vano
+Пустые бутылки возвращаются: лови их у своего стола|Empty bottles come back: catch them at their table|Las botellas vacías vuelven: atrápalas en su mesa
+Мимо!|Missed!|¡Fallo!
+Дзынь!|Crash!|¡Crac!
+Где сервис?!|Where's the service?!|¡¿Y el servicio?!
+Тсс! Она только задремала. Палатка вон там. Ветки не трогай.|Shh! She just dozed off. The tent is over there. Mind the twigs.|¡Chist! Acaba de dormirse. La tienda está allí. Cuidado con las ramas.
+Держи → и беги, пока гора храпит|Hold → and run while the mountain snores|Mantén → y corre mientras la montaña ronca
+Прислушалась? Отпусти сразу: по снегу скользко|She's listening? Let go at once: snow is slippery|¿Escucha? Suelta ya: la nieve resbala
+Через ветки прыгай: хруст её будит|Jump over twigs: the crunch wakes her|Salta las ramas: el crujido la despierta
+ХРУСТЬ!|CRUNCH!|¡CRAC!
+ЗАМРИ!|FREEZE!|¡QUIETO!
+ сек| sec| s
+Сыграть сначала|Start over|Empezar otra vez
+Мини-уровень. Звёзды: |Mini-level. Stars: |Mininivel. Estrellas: 
+Мини-уровень|Mini-level|Mininivel
+ENTER играть|ENTER to play|ENTER jugar
+Главное, что все живы!|At least everyone survived!|¡Al menos todos siguen vivos!
+Для начала неплохо!|Not bad for a start!|¡Nada mal para empezar!
+Публика просит ещё!|The crowd wants more!|¡El público pide más!
+ЛЕГЕНДА!|LEGEND!|¡LEYENDA!
+Результат: |Result: |Resultado: 
+Сердце музыканта! Плюс одно сердце навсегда|Musician's Heart! One more heart, forever|¡Corazón de músico! Un corazón más para siempre
+Все звёзды: |All stars: |Estrellas: 
+Звёзд: |Stars: |Estrellas: 
+. Сердце музыканта дадут за |. Musician's Heart at |. Corazón de músico con 
+X ещё раз|X again|X otra vez
 Нажми любую клавишу|Press any key|Pulsa cualquier tecla
 Коснись экрана|Tap the screen|Toca la pantalla
 Выбери пункт меню|Tap a menu item|Toca una opción

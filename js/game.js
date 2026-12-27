@@ -7,8 +7,8 @@ function press(k) { if (!held[k]) hit[k] = 1; held[k] = 1; Sound.init(); }
 const release = k => { held[k] = 0; };
 addEventListener('keydown', e => { const k = KEYS[e.code]; if (e.ctrlKey || e.metaKey || e.altKey) return; if (!k) { if (scene === Title && !Title.woke && e.key.length === 1) { Title.woke = true; Sound.init(); } return; } e.preventDefault(); if (!e.repeat) press(k); });
 addEventListener('keyup', e => { const k = KEYS[e.code]; if (k) release(k); });
-addEventListener('blur', () => { for (const k in held) held[k] = 0; if (scene === Play && !Play.paused && !Play.shop && !Play.done && !G.cut && !G.w.gift && !fadeTo) Play.pause(true); });
-document.addEventListener('visibilitychange', () => Sound.pause(document.hidden || (scene === Play && !!Play.paused)));
+addEventListener('blur', () => { for (const k in held) held[k] = 0; if (scene === Mini) Mini.pause(true); if (scene === Play && !Play.paused && !Play.shop && !Play.done && !G.cut && !G.w.gift && !fadeTo) Play.pause(true); });
+document.addEventListener('visibilitychange', () => Sound.pause(document.hidden || (scene === Play && !!Play.paused) || (scene === Mini && Mini.paused)));
 for (const n of ['pointerup', 'touchend']) addEventListener(n, () => Sound.init()); // iOS разрешает звук только на отпускании
 const TOUCH = matchMedia('(pointer:coarse)').matches, TAP = { ru: 'ТАП: ', en: 'TAP: ', es: 'TOCA: ' };
 const keys = src => { const s = tr(src); return TOUCH ? s.replace(/ПРОБЕЛ|SPACE|ESPACIO/, '[↑]').replace(/\[X\]/g, '[♪]').replace('[Shift]', '[»]').replace('[Esc]', '[II]').replace(/^X /, '♪ ').replace(/ENTER (в меню|menu|menú)/, '[II] $1').replace('ENTER ', TAP[lang]).replace('ESC ', '[II] ') : s.replace('[Esc]', 'ESC'); };
@@ -20,7 +20,7 @@ cv.addEventListener('pointerdown', e => { // тап по пункту меню �
 });
 function pad() { const g = (navigator.getGamepads ? [...navigator.getGamepads()] : []).find(Boolean); if (!g) return; const b = i => g.buttons[i] && g.buttons[i].pressed; const m = { l: b(14) || g.axes[0] < -.4, r: b(15) || g.axes[0] > .4, up: b(12), d: b(13) || g.axes[1] > .6, j: b(0), x: b(2) || b(1), c: b(3), h: b(5) || b(7), esc: b(9) }; for (const k in m) { if (m[k] && !padWas[k]) press(k); if (!m[k] && padWas[k]) release(k); padWas[k] = m[k]; } }
 
-const SAVE = 'nikita-tishe-gory-2', fresh0 = () => ({ v: 2, done: {}, sloths: {}, guests: {}, times: {}, meat: {}, picks: 0, ab: {}, buy: {}, hat: 'none', hats: { none: 1 }, falls: 0, at: 'm1', end: 0, seen: {} });
+const SAVE = 'nikita-tishe-gory-2', fresh0 = () => ({ v: 2, done: {}, sloths: {}, guests: {}, times: {}, meat: {}, picks: 0, ab: {}, buy: {}, hat: 'none', hats: { none: 1 }, falls: 0, at: 'm1', end: 0, seen: {}, mini: {} });
 let save = fresh0();
 try {
   const cur = localStorage.getItem(SAVE), old = localStorage.getItem('nikita-tishe-gory');
@@ -61,7 +61,7 @@ function drawDlg() {
 const countNow = () => countSloths() + (Play.fresh ? Play.fresh.length : 0);
 
 // --- Действия героя ---
-G.maxHp = () => 3 + Math.floor(Object.keys(save.meat).length / 2) + (save.buy.heart ? 1 : 0);
+G.maxHp = () => 3 + Math.floor(Object.keys(save.meat).length / 2) + (save.buy.heart ? 1 : 0) + (miniStars() >= MINI_HEART ? 1 : 0);
 G.maxFlask = () => 3 + (save.buy.flask || 0);
 G.addFlask = () => { if (G.flasks >= G.maxFlask()) return false; G.flasks++; return true; };
 G.heal = () => { if (G.hp >= G.maxHp()) return false; G.hp++; float(G.w, G.p.x, G.p.y - 56, 'Рассольчик!', '#a8e85c'); return true; };
@@ -89,7 +89,7 @@ G.endRide = () => { G.p.ride = false; G.w.ava = 0; G.w.shake = 16; Sound.sfx.sto
 G.finish = () => { const w = G.w; G.p.vx = 0; Play.done = 1; Sound.sfx.win(); burst(w, G.p.x, G.p.y - 40, 50, ['#ffd84a', '#ff6fa0', '#5fe0e8', '#ffffff'], 4); };
 G.bossWon = () => {
   const id = G.w.lid, B = BOSS[id]; G.w.drunk = 0; if (Play.rush >= 0) { G.scene([['nik', ['Следующий номер программы!', 'Не расходимся!', 'Ещё песню? Легко!', 'Последняя. Самая громкая.', 'СПАСИБО! ВЫ ЛУЧШИЕ!'][Play.rush]]], () => { Play.nextRush(); }); return; }
-  G.scene(B.win, () => { const first = !save.done[id]; save.done[id] = 1; Play.saveTime(id); if (first) save.picks += B.pay; if (id === 'gora') { save.sloths.gora = [0]; save.end = 1; } store(); if (first && B.power) { G.power(B.power); G.w.gift.then = () => goto(Map_); } else goto(id === 'gora' ? Party : Map_); });
+  G.scene(B.win, () => { const first = !save.done[id]; save.done[id] = 1; Play.saveTime(id); if (first) save.picks += B.pay; if (id === 'gora') { save.sloths.gora = [0]; save.end = 1; } store(); if (first && B.power) { G.power(B.power); G.w.gift.then = () => afterLevel(id); } else id === 'gora' ? goto(Party) : afterLevel(id); });
 };
 
 // --- Рисование мира ---
@@ -296,7 +296,7 @@ const CHAT = {
   stepan: () => [['step', ['Наушники отдал внуку. Мне теперь всё интересно: вода капает! Снег скрипит!', 'Шашлык видел? Я его по тайникам заначил. Где пол треснул, там и ищи.'][frame & 1]]],
   belka: () => [['bel', ['Не бойся, я тут по приглашению. Орешек?', 'Пей меньше бальзама. Мне и так есть куда ходить.'][frame & 1]]],
 };
-const JUKE = ['map', 'title', 'meadow', 'forest', 'cave', 'cellar', 'ice', 'sanat', 'dream', 'summit', 'boss', 'boss2', 'boss3', 'belka', 'party'], JUKE_N = ['Привал', 'Утро', 'Предгорье', 'Тихая роща', 'Пещера', 'Погреб', 'Ледник', 'Санаторий', 'Похмелье', 'Последний подъём', 'Регламент', 'Минимал', 'Наушники', 'Орешки', 'Вечеринка'];
+const JUKE = ['map', 'title', 'meadow', 'forest', 'cave', 'cellar', 'ice', 'sanat', 'dream', 'summit', 'boss', 'boss2', 'boss3', 'belka', 'party', 'rock'], JUKE_N = ['Привал', 'Утро', 'Предгорье', 'Тихая роща', 'Пещера', 'Погреб', 'Ледник', 'Санаторий', 'Похмелье', 'Последний подъём', 'Регламент', 'Минимал', 'Наушники', 'Орешки', 'Вечеринка', 'Козлиный рок'];
 LEVELS.camp = { name: 'Привал', make() {
   const L = new Lvl('meadow', 'map', 'Привал', ''); L.go(74).e('spawn', 4).e('tent', 9).e('fire', 13);
   const N = (dx, name, draw, talk, tall) => L.e('npc', dx, 0, { name, draw, talk, tall }), chat = k => () => G.scene(CHAT[k]()), dance = (a, dy = 0) => (c2, e, w) => img(c2, a[Math.floor(w.beat) & 1], e.x, e.y + 1 + dy);
@@ -309,30 +309,32 @@ LEVELS.camp = { name: 'Привал', make() {
 } };
 // --- Карта мира ---
 const NODES = { camp: [44, 196], m1: [92, 206], m2: [144, 198], valera: [196, 206], c1: [252, 200], c2: [308, 206], dj: [364, 194], i1: [404, 164], i2: [352, 150], stepan: [296, 158], d1: [240, 146], belka: [184, 132], n1: [216, 98], gora: [254, 62] }, ORDER = Object.keys(NODES);
+Object.assign(NODES, { jam: [118, 186], fall: [224, 186], rock: [336, 184], bar: [377, 160], hush: [196, 110] }); const PATH = ORDER.flatMap(k => MINI_AFTER[k] ? [k, MINI_AFTER[k]] : [k]); // мини-уровни стоят на тропе, но путь не закрывают
 const Map_ = {
-  open(k) { const i = ORDER.indexOf(k); return i < 2 || !!save.done[ORDER[i - 1]]; },
-  enter() { Sound.play('map'); Sound.setDrunk(0); Play.fresh = []; Play.boss = null; G.dlg = []; G.cut = false; this.i = Math.max(0, ORDER.indexOf(save.at)); const nx = ORDER[this.i + 1]; [this.x, this.y] = NODES[ORDER[this.i]]; this.to = this.i; this.t = 0; this.news = nx && save.done[ORDER[this.i]] && !save.done[nx] ? 90 : 0; this.pic = this.pic || this.paint(); store(); },
+  open(k) { if (MINIS[k]) return !!save.done[MINIS[k].after]; const i = ORDER.indexOf(k); return i < 2 || !!save.done[ORDER[i - 1]]; },
+  seen(k) { return MINIS[k] ? save.mini[k] !== undefined : !!save.done[k]; },
+  enter() { Sound.play('map'); Sound.setDrunk(0); Play.fresh = []; Play.boss = null; G.dlg = []; G.cut = false; this.i = Math.max(0, PATH.indexOf(save.at)); const nx = PATH[this.i + 1]; [this.x, this.y] = NODES[PATH[this.i]]; this.to = this.i; this.t = 0; this.news = nx && this.seen(PATH[this.i]) && this.open(nx) && !this.seen(nx) ? 90 : 0; this.pic = this.pic || this.paint(); store(); },
   paint() { // гора рисуется один раз
     const k = mkCanvas(VW, VH), x = k.getContext('2d'), P = (X, Y, W, H, col) => { x.fillStyle = col; x.fillRect(X, Y, W, H); }; x.drawImage(backdrop('dawn').sky, 0, 0);
     const peak = X => 262 - 226 * Math.pow(Math.max(0, 1 - Math.abs(X - 256) / 300), 1.25) - (rnd(X >> 3) * 4 + rnd((X >> 5) + 50) * 7) * (Math.abs(X - 256) > 40 ? 1 : .3);
     for (let X = 0; X < VW; X += 2) { const y0 = Math.round(peak(X) / 2) * 2; for (let Y = y0; Y < VH; Y += 2) { const d = BAYER[((Y >> 1) & 3) * 4 + ((X >> 1) & 3)], n = rnd((X >> 4) * 31 + (Y >> 3) * 7) * 26, h = Y + n + d * 14, lit = (X + (rnd(Y >> 4) * 40 | 0)) % 74 < 34; let col = h < 112 ? (lit ? '#eaf4ff' : '#b4c8ec') : h < 178 ? (lit ? '#8a86b4' : '#6a6496') : (lit ? '#5aa06e' : '#3f8460'); if (Y < y0 + 3) col = h < 178 ? '#ffffff' : '#a8d880'; P(X, Y, 2, 2, col); } }
-    for (let i = 0; i < 46; i++) { const X = rnd(i + 300) * VW, Y = 216 + rnd(i + 400) * 30; if (!ORDER.some(q => Math.hypot(NODES[q][0] - X, NODES[q][1] - Y) < 26)) x.drawImage(ART.bush, X, Y, 16, 10); } return k;
+    for (let i = 0; i < 46; i++) { const X = rnd(i + 300) * VW, Y = 216 + rnd(i + 400) * 30; if (!PATH.some(q => Math.hypot(NODES[q][0] - X, NODES[q][1] - Y) < 26)) x.drawImage(ART.bush, X, Y, 16, 10); } return k;
   },
-  tap(x, y) { const j = ORDER.findIndex(k => Math.hypot(NODES[k][0] - x, NODES[k][1] - 8 - y) < 20); if (j < 0) { if (y > 226) hit.ok = 1; return; } if (j === this.i && this.to === this.i) hit.ok = 1; else if (this.open(ORDER[j])) this.to = j; else Sound.sfx.bad(); },
+  tap(x, y) { const dst = k => Math.hypot(NODES[k][0] - x, NODES[k][1] - 4 - y); let j = 0; PATH.forEach((k, i) => { if (dst(k) < dst(PATH[j])) j = i; }); if (dst(PATH[j]) > 20) { if (y > 226) hit.ok = 1; return; } if (j === this.i && this.to === this.i) hit.ok = 1; else if (this.open(PATH[j])) this.to = j; else Sound.sfx.bad(); },
   update() {
     this.t++; if (this.news) this.news--; const go = Math.sign(this.to - this.i);
-    if (go) { const [a, b] = NODES[ORDER[this.i + go]], d = Math.hypot(a - this.x, b - this.y); if (d < 3) { this.x = a; this.y = b; this.i += go; Sound.sfx.blip(); } else { this.x += (a - this.x) / d * 2.8; this.y += (b - this.y) / d * 2.8; this.dir = a < this.x; } return; }
-    const D = hit.l ? [-1, 0] : hit.r ? [1, 0] : hit.up ? [0, -1] : hit.d ? [0, 1] : null; if (D) { let best = 0, bs = .25; for (const s of [1, -1]) { const k = ORDER[this.i + s]; if (!k) continue; const [a, b] = NODES[k], l = Math.hypot(a - this.x, b - this.y), q = ((a - this.x) * D[0] + (b - this.y) * D[1]) / l; if (q > bs) { bs = q; best = s; } } if (best && this.open(ORDER[this.i + best])) this.to = this.i + best; else if (best) { Sound.sfx.bad(); this.shut = 40; } }
-    if (this.shut) this.shut--; if (hit.esc) return goto(Title); if (hit.ok || hit.j || hit.x) { Sound.sfx.fire(); const k = ORDER[this.i]; save.at = k; goto(Play, k); }
+    if (go) { const [a, b] = NODES[PATH[this.i + go]], d = Math.hypot(a - this.x, b - this.y); if (d < 3) { this.x = a; this.y = b; this.i += go; Sound.sfx.blip(); } else { this.x += (a - this.x) / d * 2.8; this.y += (b - this.y) / d * 2.8; this.dir = a < this.x; } return; }
+    const D = hit.l ? [-1, 0] : hit.r ? [1, 0] : hit.up ? [0, -1] : hit.d ? [0, 1] : null; if (D) { let best = 0, bs = .25; for (const s of [1, -1]) { const k = PATH[this.i + s]; if (!k) continue; const [a, b] = NODES[k], l = Math.hypot(a - this.x, b - this.y), q = ((a - this.x) * D[0] + (b - this.y) * D[1]) / l; if (q > bs) { bs = q; best = s; } } if (best && this.open(PATH[this.i + best])) this.to = this.i + best; else if (best) { Sound.sfx.bad(); this.shut = 40; } }
+    if (this.shut) this.shut--; if (hit.esc) return goto(Title); if (hit.ok || hit.j || hit.x) { Sound.sfx.fire(); const k = PATH[this.i]; save.at = k; if (MINIS[k]) goto(Mini, k); else goto(Play, k); }
   },
   draw() {
     c.drawImage(this.pic, 0, 0); const b = Sound.beat();
-    for (let i = 1; i < ORDER.length; i++) { const [a, d] = NODES[ORDER[i - 1]], [e, f] = NODES[ORDER[i]], on = this.open(ORDER[i]), n = Math.round(Math.hypot(e - a, f - d) / 7); for (let q = 1; q < n; q++) { const X = Math.round(lerp(a, e, q / n)), Y = Math.round(lerp(d, f, q / n)); c.fillStyle = INK; c.fillRect(X - 2, Y - 1, 5, 4); c.fillStyle = on ? '#ffd84a' : '#5a5470'; c.fillRect(X - 1, Y, 3, 2); } }
-    ORDER.forEach((k, i) => { const [x, y] = NODES[k], L = LEVELS[k], on = this.open(k), done = save.done[k], hot = on && !done && k !== 'camp', r = hot ? 9 + (b % 1 < .25 ? 1 : 0) : 8; if (k === 'camp') { img(c, ART.fire[1 + ((frame >> 3) & 1)], x, y + 6); return; } const col = !on ? '#5a5470' : L.boss ? (done ? '#c89aff' : '#ff4a7a') : done ? '#a8e85c' : '#ffd84a'; for (const [q, cc] of [[r + 2, INK], [r, col]]) { c.fillStyle = cc; c.beginPath(); c.arc(x, y, q, 0, 7); c.fill(); } text(c, !on ? '×' : done ? '★' : L.boss ? '!' : String(ACTION.indexOf(k) + 1), x - 3, y - 3, INK); if (ACTION.includes(k) && on) { const n = (save.sloths[k] || []).length; for (let q = 0; q < 5; q++) { c.fillStyle = INK; c.fillRect(x - 10 + q * 4, y + 12, 4, 4); c.fillStyle = q < n ? '#8fc4f0' : '#3a3450'; c.fillRect(x - 9 + q * 4, y + 13, 2, 2); } if (save.meat[k]) { c.fillStyle = '#e8504a'; c.fillRect(x + 11, y + 12, 4, 4); } } });
+    for (let i = 1; i < PATH.length; i++) { const [a, d] = NODES[PATH[i - 1]], [e, f] = NODES[PATH[i]], on = this.open(PATH[i]), n = Math.round(Math.hypot(e - a, f - d) / 7); for (let q = 1; q < n; q++) { const X = Math.round(lerp(a, e, q / n)), Y = Math.round(lerp(d, f, q / n)); c.fillStyle = INK; c.fillRect(X - 2, Y - 1, 5, 4); c.fillStyle = on ? '#ffd84a' : '#5a5470'; c.fillRect(X - 1, Y, 3, 2); } }
+    PATH.forEach((k, i) => { const [x, y] = NODES[k], on = this.open(k); if (MINIS[k]) { const n = save.mini[k] || 0, fresh = on && !this.seen(k), r = 6 + (fresh && b % 1 < .25 ? 1 : 0); for (const [q, cc] of [[r + 2, INK], [r, !on ? '#5a5470' : fresh ? '#ff9ac8' : '#5fe0e8']]) { c.fillStyle = cc; c.beginPath(); c.arc(x, y, q, 0, 7); c.fill(); } text(c, on ? '♪' : '×', x - 3, y - 3, INK); if (on) for (let q = 0; q < 3; q++) { c.fillStyle = INK; c.fillRect(x - 8 + q * 5, y + 9, 5, 4); c.fillStyle = q < n ? '#ffd84a' : '#3a3450'; c.fillRect(x - 7 + q * 5, y + 10, 3, 2); } return; } const L = LEVELS[k], done = save.done[k], hot = on && !done && k !== 'camp', r = hot ? 9 + (b % 1 < .25 ? 1 : 0) : 8; if (k === 'camp') { img(c, ART.fire[1 + ((frame >> 3) & 1)], x, y + 6); return; } const col = !on ? '#5a5470' : L.boss ? (done ? '#c89aff' : '#ff4a7a') : done ? '#a8e85c' : '#ffd84a'; for (const [q, cc] of [[r + 2, INK], [r, col]]) { c.fillStyle = cc; c.beginPath(); c.arc(x, y, q, 0, 7); c.fill(); } text(c, !on ? '×' : done ? '★' : L.boss ? '!' : String(ACTION.indexOf(k) + 1), x - 3, y - 3, INK); if (ACTION.includes(k) && on) { const n = (save.sloths[k] || []).length; for (let q = 0; q < 5; q++) { c.fillStyle = INK; c.fillRect(x - 10 + q * 4, y + 12, 4, 4); c.fillStyle = q < n ? '#8fc4f0' : '#3a3450'; c.fillRect(x - 9 + q * 4, y + 13, 2, 2); } if (save.meat[k]) { c.fillStyle = '#e8504a'; c.fillRect(x + 11, y + 12, 4, 4); } } });
     const go = this.to !== this.i; drawHeroAt(c, 's', go ? 4 + ((this.t >> 2) & 3) : frame % 170 < 8 ? 1 : 0, this.x, this.y - 4, this.dir, shortsK());
-    const k = ORDER[this.i], L = LEVELS[k]; c.fillStyle = INK; c.fillRect(0, 228, VW, 42); c.fillStyle = '#ffd84a'; c.fillRect(0, 230, VW, 1); text(c, L.name, 14, 238, '#ffffff'); const tm = save.times[k], info = save.seen.old && !save.done.m2 && this.t < 420 ? 'Гора подросла! Старые ленивцы с тобой' : this.shut ? 'Сначала пройди этот участок!' : k === 'camp' ? 'Лавка, друзья и музыка' : L.boss ? (save.done[k] ? 'Теперь свой. Можно сыграть ещё раз' : 'Босс. Просто так не пропустит') : 'Ленивцы ' + (save.sloths[k] || []).length + '/5' + (save.meat[k] ? '  Шашлык съеден' : save.done[k] ? '  Шашлык где-то спрятан' : ''); text(c, info, 14, 252, this.shut ? '#ff9a9a' : '#c6cadd'); if (tm) text(c, Math.floor(tm / 3600) + ':' + String(Math.floor(tm / 60) % 60).padStart(2, '0'), 466, 252, '#8accee', { align: 'right' }); text(c, keys('ENTER войти').replace('ТАП: ', 'ТАП: '), 466, 238, '#ffd84a', { align: 'right' });
+    const k = PATH[this.i], L = LEVELS[k] || MINIS[k]; c.fillStyle = INK; c.fillRect(0, 228, VW, 42); c.fillStyle = '#ffd84a'; c.fillRect(0, 230, VW, 1); text(c, L.name, 14, 238, '#ffffff'); const tm = save.times[k], info = save.seen.old && !save.done.m2 && this.t < 420 ? 'Гора подросла! Старые ленивцы с тобой' : this.shut ? 'Сначала пройди этот участок!' : MINIS[k] ? 'Мини-уровень. Звёзды: ' + (save.mini[k] || 0) + '/3' : k === 'camp' ? 'Лавка, друзья и музыка' : L.boss ? (save.done[k] ? 'Теперь свой. Можно сыграть ещё раз' : 'Босс. Просто так не пропустит') : 'Ленивцы ' + (save.sloths[k] || []).length + '/5' + (save.meat[k] ? '  Шашлык съеден' : save.done[k] ? '  Шашлык где-то спрятан' : ''); text(c, info, 14, 252, this.shut ? '#ff9a9a' : '#c6cadd'); if (tm) text(c, Math.floor(tm / 3600) + ':' + String(Math.floor(tm / 60) % 60).padStart(2, '0'), 466, 252, '#8accee', { align: 'right' }); text(c, keys('ENTER войти').replace('ТАП: ', 'ТАП: '), 466, 238, '#ffd84a', { align: 'right' });
     c.drawImage(ART.pick[0], 8, 8); text(c, String(save.picks), 26, 12, '#ffd84a', { line: INK }); c.drawImage(ART.sloth[0], 404, 0, 28, 28); text(c, countSloths() + '/' + SLOTHS, 434, 11, '#ffffff', { line: INK });
-    if (this.news && !go) { const [x, y] = NODES[ORDER[this.i + 1]]; ring(c, x, y, 10 + (90 - this.news) % 30, '#ffd84a', 2); }
+    if (this.news && !go) { const [x, y] = NODES[PATH[this.i + 1]]; ring(c, x, y, 10 + (90 - this.news) % 30, '#ffd84a', 2); }
   },
 };
 // --- Заставка ---
@@ -372,7 +374,7 @@ const Intro = {
 // --- Итоги уровня ---
 const Tally = {
   enter(r) { this.r = r; this.t = 0; this.theme = LEVELS[r.id].make().theme; Sound.play('title'); Sound.setDrunk(0); },
-  update() { this.t++; if (this.t > 40 && this.t < 160 && this.t % 24 === 0) Sound.sfx.item(); if (this.t > 60 && anyOk()) goto(Map_); },
+  update() { this.t++; if (this.t > 40 && this.t < 160 && this.t % 24 === 0) Sound.sfx.item(); if (this.t > 60 && anyOk()) afterLevel(this.r.id); },
   draw() {
     const r = this.r, b = Sound.beat(), m = Math.floor(r.time / 3600), s = Math.floor(r.time / 60) % 60; drawBack(this.theme, frame, 0, frame); c.fillStyle = INK; c.fillRect(150, 28, 306, 200); c.fillStyle = '#fff4dc'; c.fillRect(152, 30, 302, 196); c.fillStyle = '#e8417a'; c.fillRect(152, 30, 302, 26); text(c, LEVELS[r.id].name, 303, 39, '#ffffff', { align: 'center' });
     const rows = [['Ленивцы на шортах', r.got + '/' + r.total], ['Пришли в пляс', r.guests], ['Лучшая серия в такт', r.best], ['Секретный шашлык', !r.hasMeat ? 'не водится' : r.meat ? 'съеден' : 'не найден'], ['Время', m + ':' + String(s).padStart(2, '0')]]; rows.forEach(([a, q], i) => { if (this.t > 24 * (i + 1)) { text(c, a, 166, 72 + i * 20, '#4a2c1c'); text(c, String(q), 440, 72 + i * 20, '#d0386a', { align: 'right' }); } });
