@@ -398,7 +398,7 @@ ENTER выбрать|ENTER select|ENTER elegir
 Походная|Trail guitar|De ruta
 Своя, родная. Пахнет костром|Your good old one. Smells of campfire|La tuya de siempre. Huele a hoguera
 Красная молния|Red Lightning|Rayo rojo
-Злая, с перегрузом|Angry and distorted|Furiosa y distorsionada
+Злая, с подтяжками|Angry, bends every note|Furiosa, estira cada nota
 Морская волна|Sea Wave|Ola marina
 Поёт за двоих|Sings for two|Canta por dos
 Наковальня|The Anvil|El yunque
