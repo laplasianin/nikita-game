@@ -146,7 +146,7 @@ function stepEnt(e, w, G) {
     case 'bottle': case 'pickle': if (e.gone) { if (--e.gone === 0) burst(w, e.x, e.y - 12, 6, ['#ffffff']); } else if (reach(e, p, 20)) { if (e.type === 'bottle' ? G.addFlask() : G.heal()) { e.gone = 600; Sound.sfx.item(); burst(w, e.x, e.y - 12, 10, ['#ffd84a', '#ffffff', '#6cba3c']); } } break;
     case 'fire': if (!e.lit && near(e, p, 26)) { for (const o of w.ents) if (o.type === 'fire') o.lit = 0; e.lit = 1; w.spawn = { x: e.x, y: e.y }; Play.keep(); G.hp = G.maxHp(); if (G.flasks < 1) G.flasks = 1; Sound.sfx.fire(); float(w, e.x, e.y - 50, 'Привал!', '#ffd84a', 90); burst(w, e.x, e.y - 14, 18, ['#ffb830', '#f4602a', '#fff4a8'], 2.4); } break;
     case 'say': if (!e.done && Math.abs(p.x - e.x) < 14 && Math.abs(p.y - e.y) < 90) { e.done = 1; G.say(e.who, e.text); } break;
-    case 'sign': case 'npc': e.show = Math.abs(p.x - e.x) < (e.type === 'npc' ? 26 : 34) && Math.abs(p.y - e.y) < 50 ? Math.min(1, (e.show || 0) + .12) : Math.max(0, (e.show || 0) - .12); break;
+    case 'busk': case 'sign': case 'npc': e.show = Math.abs(p.x - e.x) < (e.type === 'npc' ? 26 : 34) && Math.abs(p.y - e.y) < 50 ? Math.min(1, (e.show || 0) + .12) : Math.max(0, (e.show || 0) - .12); break;
     case 'stal': case 'ice':
       if (e.st === undefined) { e.st = 0; e.y = e.hy + 28; } if (e.st === 0 && Math.abs(p.x - e.x) < 24 && p.y > e.y && p.y < e.y + 230) { e.st = 1; e.k = 26; }
       else if (e.st === 1 && --e.k <= 0) { e.st = 2; e.vy = 0; } else if (e.st === 2) { e.vy = Math.min(6, e.vy + .3); e.y += e.vy; if (hurtBox(10, 26)) G.hurt(e.x); if (cellAt(w, Math.floor(e.x / T), Math.floor(e.y / T)) === SOLID || e.y > e.hy + 400) { e.st = 3; e.k = 170; Sound.sfx.land(); burst(w, e.x, e.y - 6, 12, e.type === 'ice' ? ['#ffffff', '#bfe4fc'] : ['#8a6a9c', '#5c4274']); } } else if (e.st === 3 && --e.k <= 0) { e.st = 0; e.y = e.hy + 28; } break;
@@ -198,7 +198,7 @@ function drawEnt(c, e, w) {
     case 'bottle': case 'pickle': if (!e.gone) img(c, ART[e.type], e.x, e.y - 3 + bob); else if (e.gone < 90 && e.gone & 4) { c.globalAlpha = .4; img(c, ART[e.type], e.x, e.y - 3); c.globalAlpha = 1; } break;
     case 'fire': img(c, ART.fire[e.lit ? 1 + ((e.t >> 3) & 1) : 0], e.x, e.y + 1); break;
     case 'crystal': img(c, ART.crystal[w.bridge[e.id] > 0 ? 1 : 0], e.x, e.y + 1); break;
-    case 'sign': img(c, ART.sign, e.x, e.y + 1); break; case 'npc': e.draw(c, e, w); break;
+    case 'sign': img(c, ART.sign, e.x, e.y + 1); break; case 'npc': e.draw(c, e, w); break; case 'busk': img(c, ART.amp[w.beat % 1 < .3 ? 1 : 0], e.x, e.y + 1); if (!Busk.seen(w.lid)) text(c, '♪', e.x, e.y - 44 - Math.round(Math.abs(Math.sin(e.t / 14)) * 6), '#ffd84a', { align: 'center', line: INK }); break;
     case 'tent': img(c, ART.tent, e.x, e.y + 1); break; case 'bush': img(c, ART.bush, e.x, e.y + 3); break; case 'mush': img(c, ART.mush, e.x, e.y + 1); break; case 'snowpine': img(c, ART.pine[2], e.x, e.y + 2); break; case 'stall': img(c, ART.stall, e.x, e.y + 1); break;
     case 'stal': case 'ice': if (e.st !== 3) img(c, e.type === 'ice' ? ART.icicle : ART.stalactite, e.x + (e.st === 1 ? (e.k & 2) - 1 : 0), e.y || 0); break;
     case 'rock': if (!e.hit) img(c, ART.rock, e.x, e.y + 2); break;

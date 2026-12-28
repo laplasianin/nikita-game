@@ -5,20 +5,22 @@ const KEYS = { ArrowLeft: 'l', KeyA: 'l', ArrowRight: 'r', KeyD: 'r', ArrowDown:
 const held = {}, hit = {}, padWas = {};
 function press(k) { if (!held[k]) hit[k] = 1; held[k] = 1; Sound.init(); }
 const release = k => { held[k] = 0; };
-const laneKey = code => scene === Mini && Mini.st === 'play' && !Mini.paused && Mini.g.qslp ? QSLP[code] : 0; // P здесь нота, а не пауза
-addEventListener('keydown', e => { const k = laneKey(e.code) || KEYS[e.code]; if (e.ctrlKey || e.metaKey || e.altKey) return; if (!k) { if (scene === Title && !Title.woke && e.key.length === 1) { Title.woke = true; Sound.init(); } return; } e.preventDefault(); if (!e.repeat) press(k); });
-addEventListener('keyup', e => { for (const k of [KEYS[e.code], QSLP[e.code]]) if (k) release(k); });
-addEventListener('blur', () => { for (const k in held) held[k] = 0; if (scene === Mini) Mini.pause(true); if (scene === Play && !Play.paused && !Play.shop && !Play.done && !G.cut && !G.w.gift && !fadeTo) Play.pause(true); });
-document.addEventListener('visibilitychange', () => Sound.pause(document.hidden || (scene === Play && !!Play.paused) || (scene === Mini && Mini.paused)));
+addEventListener('keydown', e => { const k = KEYS[e.code]; if (e.ctrlKey || e.metaKey || e.altKey) return; if (scene && scene.lane && !fadeTo && scene.lane(e.code, 1, e.repeat)) { e.preventDefault(); return Sound.init(); } // на концерте клавиши дорожек важнее обычных: P — нота, а не пауза
+  if (!k) { if (scene === Title && !Title.woke && e.key.length === 1) { Title.woke = true; Sound.init(); } return; } e.preventDefault(); if (!e.repeat) press(k); });
+addEventListener('keyup', e => { const k = KEYS[e.code]; if (k) release(k); if (scene && scene.lane) scene.lane(e.code, 0); });
+addEventListener('blur', () => { for (const k in held) held[k] = 0; if (scene === Mini || scene === Gig) scene.pause(true); if (scene === Play && !Play.paused && !Play.shop && !Play.done && !G.cut && !G.w.gift && !fadeTo) Play.pause(true); });
+document.addEventListener('visibilitychange', () => Sound.pause(document.hidden || (scene === Play && !!Play.paused) || ((scene === Mini || scene === Gig) && scene.paused)));
 for (const n of ['pointerup', 'touchend']) addEventListener(n, () => Sound.init()); // iOS разрешает звук только на отпускании
 const TOUCH = matchMedia('(pointer:coarse)').matches, TAP = { ru: 'ТАП: ', en: 'TAP: ', es: 'TOCA: ' };
 const keys = src => { const s = tr(src); return TOUCH ? s.replace(/ПРОБЕЛ|SPACE|ESPACIO/, '[↑]').replace(/\[X\]/g, '[♪]').replace('[Shift]', '[»]').replace('[Esc]', '[II]').replace(/^X /, '♪ ').replace(/ENTER (в меню|menu|menú)/, '[II] $1').replace('ENTER ', TAP[lang]).replace('ESC ', '[II] ') : s.replace('[Esc]', 'ESC'); };
 for (const b of document.querySelectorAll('[data-k]')) { const k = b.dataset.k; b.addEventListener('pointerdown', e => { e.preventDefault(); b.setPointerCapture(e.pointerId); press(k); }); for (const n of ['pointerup', 'pointercancel']) b.addEventListener(n, () => release(k)); }
 cv.addEventListener('pointerdown', e => { // тап по пункту меню выбирает его, в катсцене листает реплики
   Sound.init(); if (!scene) return; const b = cv.getBoundingClientRect(), x = (e.clientX - b.left) / b.width * VW, y = (e.clientY - b.top) / b.height * VH;
+  if (scene.touch && !fadeTo && scene.touch(x, y, e.pointerId, 1)) return;
   if (scene === Title && y < 22 && x > 350) { setLang(LANGS[clamp(Math.floor((x - 354) / 40), 0, 2)]); Title.woke = true; Sound.sfx.menu(); } else if (scene === Title && !Title.woke) Title.woke = true; else if (scene === Title) { const i = Title.at(x, y); if (i >= 0) { Title.sel = i; hit.ok = 1; } }
   else if (scene.tap) scene.tap(x, y); else if (scene === Party) hit.x = 1; else hit.ok = 1;
 });
+for (const n of ['pointerup', 'pointercancel']) addEventListener(n, e => { if (scene && scene.touch) scene.touch(0, 0, e.pointerId, 0); });
 function pad() { const g = (navigator.getGamepads ? [...navigator.getGamepads()] : []).find(Boolean); if (!g) return; const b = i => g.buttons[i] && g.buttons[i].pressed; const m = { l: b(14) || g.axes[0] < -.4, r: b(15) || g.axes[0] > .4, up: b(12), d: b(13) || g.axes[1] > .6, j: b(0), x: b(2) || b(1), c: b(3), h: b(5) || b(7), esc: b(9) }; for (const k in m) { if (m[k] && !padWas[k]) press(k); if (!m[k] && padWas[k]) release(k); padWas[k] = m[k]; } }
 
 const SAVE = 'nikita-tishe-gory-2', fresh0 = () => ({ v: 2, done: {}, sloths: {}, guests: {}, times: {}, meat: {}, picks: 0, ab: {}, buy: {}, hat: 'none', hats: { none: 1 }, falls: 0, at: 'm1', end: 0, seen: {}, mini: {} });
@@ -142,11 +144,11 @@ function drawFloats(w, cam) { for (const f of w.floats) text(c, f.s, clamp(f.x -
 
 // --- Сцена: игра ---
 const RUSH = ['valera', 'dj', 'stepan', 'belka', 'gora'], ROOM_W = 480, ROOM_H = 272;
-const BACK_ENTS = ['gondola', 'tent', 'mush', 'stall', 'npc'], HARD = { wave: 1, barrel: 1, bigsnow: 1, icicle: 1 };
+const BACK_ENTS = ['gondola', 'tent', 'mush', 'stall', 'npc', 'busk'], HARD = { wave: 1, barrel: 1, bigsnow: 1, icicle: 1 };
 const Play = {
   boss: null, fresh: [], got: new Set(), time: 0, rush: -1,
   enter(id, rush = -1) {
-    const w = makeWorld(id), camp = id === 'camp'; prepare(w); G.w = w; G.p = Object.assign(newBody(w.spawn.x, w.spawn.y), { safe: w.spawn, inv: 0, cd: 0, walk: 0, idle: 0, charge: 0 });
+    const w = makeWorld(id), camp = id === 'camp'; prepare(w); Busk.place(w); G.w = w; G.p = Object.assign(newBody(w.spawn.x, w.spawn.y), { safe: w.spawn, inv: 0, cd: 0, walk: 0, idle: 0, charge: 0 });
     if (rush < 1) { G.hp = G.maxHp(); G.flasks = id === 'm1' ? 0 : 1 + (save.buy.flask || 0); } else G.hp = Math.min(G.maxHp(), G.hp + 1); G.combo = 0; G.chain = 0; G.chainT = -99; G.dlg = []; G.cut = false; G.stat = { boings: 0, strums: 0, drinks: 0, best: 0 };
     this.rush = rush; this.fresh = []; this.got = new Set(); this.time = 0; this.done = 0; this.paused = false; this.boss = null; this.shop = null; this.pre = 0; this.card = w.arena || camp ? 0 : 150; this.fx = 0; G.p.camSnap = 1; this.cam = { x: 0, y: w.spawn.y - 196 }; this.camera(); w.cam0 = this.cam.y; if (!camp) save.at = id; Sound.play(w.song); Sound.setDrunk(0); w.beat = Sound.beat();
     if (w.arena) { const B = BOSS[id], go = () => { save.seen[id] = 1; store(); this.boss = B.start(w); this.boss.hp = this.boss.max = B.max; this.card = 110; }; if (rush >= 0) go(); else G.scene(save.seen[id] ? [B.intro.find(q => q[0] !== 'nik')] : B.intro, go); }
@@ -167,6 +169,7 @@ const Play = {
     this.time++; if (this.done) { p.strum = 20; p.vx = 0; if (this.done % 24 === 1) { p.sn = (p.sn || 0) + 1; Sound.sfx.strum(true, p.sn); burst(w, p.x, p.y - 50, 12, ['#ffd84a', '#ff6fa0', '#5fe0e8'], 3); } if (++this.done > 130) this.complete(); return this.camera(); }
     if (p.dead) { p.vy += .3; p.y += p.vy * p.grav; if (--p.dead === 0) G.respawn(true); return; }
     // ввод
+    const bu = w.ents.find(e => e.type === 'busk' && e.show > .5); if (bu && p.ground && !(p.hurt > 8) && (TOUCH ? hit.x : hit.up)) { hit.up = hit.x = 0; return Busk.go(bu); }
     const npc = w.ents.find(e => e.type === 'npc' && e.show > .5); if (npc && (hit.up || hit.x || hit.ok)) { hit.up = hit.x = hit.ok = 0; npc.talk(npc); return; }
     p.flip = p.over > 0; if (p.over) { p.over--; if (p.over % 65 === 30) { Sound.sfx.hic(); float(w, p.x, p.y - 56, 'Ик!', '#ffb0d0', 40); if (p.ground) { p.vy = -3.4; p.ground = false; } } }
     const lock = p.hurt > 8 || p.drink; const inp = lock ? {} : { l: held.l, r: held.r, d: held.d, dp: hit.d, hp: hit.h, j: held.j || held.up, jp: hit.j || hit.up };
@@ -243,7 +246,7 @@ const Play = {
     if (w.flood && w.flood.on) { const f = w.flood, y = Math.round(f.y - cam.y); if (y < VH) { c.globalAlpha = .82; c.fillStyle = f.col[1]; c.fillRect(0, Math.max(0, y + 6), VW, VH); c.fillStyle = f.col[0]; for (let x = 0; x < VW; x += 4) { const q = Math.round(Math.sin((x + cam.x) / 18 + w.t / 14) * 3); c.fillRect(x, y + q, 4, 14); c.fillStyle = f.col[2]; c.fillRect(x, y + q, 4, 2); c.fillStyle = f.col[0]; } c.globalAlpha = 1; } }
     if (w.theme === 'ice' || w.theme === 'night') { const z = w.zones.find(q => q.kind === 'wind' && p.x > q.x0 - 60 && p.x < q.x1 + 60), g = z && gust(w, z); w.wx = (w.wx || 0) + (g ? 6 * z.dir : .5); c.fillStyle = '#ffffff'; for (let i = 0; i < 60; i++) { const s = .5 + rnd(i) * .8, x = ((rnd(i + 9) * VW + w.wx * s - cam.x * s * .6) % VW + VW) % VW, y = ((rnd(i + 70) * VH + w.t * s * .9 - cam.y * .5) % VH + VH) % VH; c.fillRect(Math.round(x), Math.round(y), g ? 9 : s > 1 ? 2 : 1, g ? 1 : s > 1 ? 2 : 1); } }
     this.fx = lerp(this.fx || 0, w.drunk > 0 ? Math.min(1.5, .55 + w.drunk / 900) : 0, .05); drunkFx(this.fx, frame);
-    drawFloats(w, cam); for (const e of w.ents) if (e.show > .5) { if (e.type === 'sign') bubble(e.x - cam.x, e.y - cam.y - 46, keys(e.text)); else if (e.type === 'npc' && !G.cut && !this.shop) bubble(e.x - cam.x, e.y - cam.y - (e.tall || 60), e.name + (TOUCH ? ' [♪]' : ' [↑]')); }
+    drawFloats(w, cam); for (const e of w.ents) if (e.show > .5) { if (e.type === 'sign') bubble(e.x - cam.x, e.y - cam.y - 46, keys(e.text)); else if (e.type === 'npc' && !G.cut && !this.shop) bubble(e.x - cam.x, e.y - cam.y - (e.tall || 60), tr(e.name) + (TOUCH ? ' [♪]' : ' [↑]')); else if (e.type === 'busk' && !G.cut) bubble(e.x - cam.x, e.y - cam.y - 56, tr(Busk.seen(w.lid) ? 'Сыграть ещё раз' : 'Сыграть для местных') + (TOUCH ? ' [♪]' : ' [↑]')); }
     this.hud();
     if (p.dead) { const k = clamp((90 - p.dead) / 40, 0, 1); c.fillStyle = INK; for (let y = 0; y < VH; y += 6) c.fillRect(0, y, VW, Math.ceil(6 * k)); if (k === 1) { text(c, 'Похмелье №' + save.falls, 240, 120, '#ffd84a', { align: 'center', scale: 2 }); text(c, 'Аркадий, принеси рассольчику...', 240, 146, '#c6cadd', { align: 'center' }); } }
     if (this.card) { const n = w.arena ? 110 : 150, k = clamp(Math.min(this.card / 20, (n - this.card) / 12), 0, 1), y = Math.round(lerp(-60, 84, k)); c.fillStyle = INK; c.fillRect(0, y, VW, 52); c.fillStyle = w.arena ? '#ff5a8a' : '#ffd84a'; c.fillRect(0, y + 2, VW, 1); c.fillRect(0, y + 49, VW, 1); text(c, w.title, 240, y + 10, '#ffffff', { align: 'center', scale: 2 }); text(c, w.arena && B.sub ? B.sub : w.time, 240, y + 34, '#ffd84a', { align: 'center' }); }
@@ -304,6 +307,7 @@ LEVELS.camp = { name: 'Привал', make() {
   N(17, 'Дед Мороз Иваныч', (c2, e, w) => img(c2, ART.yeti.idle[(e.t >> 5) & 1], e.x, e.y + 1), chat('ded'), 66);
   L.e('stall', 24); N(24, 'Козёл Борис', (c2, e, w) => img(c2, ART.goat.walk[(e.t >> 5) & 1], e.x + 6, e.y + 1), () => G.scene(CHAT.boris(), () => { Play.shop = { sel: 0, msg: '' }; }), 66);
   N(30, 'Музыка', (c2, e, w) => { img(c2, ART.amp[w.beat % 1 < .3 ? 1 : 0], e.x, e.y + 1); img(c2, ART.amp[w.beat % 1 < .3 ? 1 : 0], e.x, e.y - 34); }, e => { e.i = ((e.i || 0) + 1) % JUKE.length; Sound.play(JUKE[e.i]); float(G.w, e.x, e.y - 84, '♪ ' + JUKE_N[e.i], '#ffd84a', 120); }, 76);
+  N(1, 'Афиша: рок-турне', (c2, e, w) => { const y = e.y - 44; c2.fillStyle = INK; c2.fillRect(e.x - 17, y, 34, 45); c2.fillStyle = '#e8417a'; c2.fillRect(e.x - 15, y + 2, 30, 34); c2.fillStyle = '#ffd84a'; text(c2, '♪', e.x, y + 6 - (w.beat % 1 < .25 ? 1 : 0), '#ffd84a', { align: 'center', scale: 2 }); text(c2, 'РОК', e.x, y + 25, '#ffffff', { align: 'center' }); c2.fillStyle = '#6e4427'; c2.fillRect(e.x - 12, y + 38, 4, 7); c2.fillRect(e.x + 8, y + 38, 4, 7); }, () => goto(Club, 'camp'), 72);
   if (save.done.valera) N(37, 'Валерий', dance(ART.valera[2]), chat('valera'), 98); if (save.done.dj) N(45, 'Нетопырь', dance(ART.dj[2], -14), chat('dj'), 126); if (save.done.stepan) N(54, 'Степаныч', dance(ART.stepan[4]), chat('stepan'), 124); if (save.done.belka) N(62, 'Белочка', dance(ART.belka[3]), chat('belka'), 108);
   if (save.end) N(68, 'Концерт по заявкам: все боссы подряд', (c2, e) => img(c2, ART.sign, e.x, e.y + 1), () => goto(Play, RUSH[0], 0), 46);
   L.sign(6, 'Направо все свои. На карту: [Esc] или усилитель в конце').e('exit', 71); const n = countSloths(); for (let i = 0; i < n; i++) L.e('camper', 2 + (i * 1.72) % 70, 0, { i }); return L.build(false);

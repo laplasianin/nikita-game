@@ -1,6 +1,6 @@
 // Мини-уровни между большими: необязательные, короткие, у каждого своя механика. Прохождение не блокируют.
 const LANE = ['l', 'd', 'up', 'r'], LANE_CH = ['←', '↓', '↑', '→'], LANE_COL = ['#ff5f8f', '#4ac8f0', '#a8e85c', '#ffd84a'];
-const QSLP = { KeyQ: 'l', KeyS: 'd', KeyL: 'up', KeyP: 'r' }, LANE_KEY = ['Q', 'S', 'L', 'P']; // по два пальца на руку; стрелки тоже работают
+const TOUCH_UI = matchMedia('(pointer:coarse)').matches;
 const lanesHit = () => LANE.map((k, i) => hit[k] || (i === 2 && hit.j) ? i : -1).filter(i => i >= 0); // ПРОБЕЛ и кнопка ↑ на телефоне — тоже «вверх»
 function arrowBox(x, y, lane, { ghost, s = 1, dim, ch = LANE_CH } = {}) {
   const w = 24 * s, h = 18 * s, col = LANE_COL[lane]; x = Math.round(x - w / 2); y = Math.round(y - h / 2);
@@ -78,28 +78,8 @@ const MINIS = {
 
   // Концерт: мелодию песни играешь ты, группа подключается, когда попадаешь
   rock: {
-    name: 'Козлиный рок', after: 'c2', qslp: 1, ch: matchMedia('(pointer:coarse)').matches ? LANE_CH : LANE_KEY, song: 'rock', unit: '%', goals: [40, 65, 88], who: 'dj', line: 'Живой звук? Ну-ну. Мелодия на тебе. Промажешь, будет тишина. Неловкая.',
-    how: [matchMedia('(pointer:coarse)').matches ? 'Жми стрелку, когда нота дойдёт до линии' : 'Жми Q S L P, когда нота дойдёт до линии', 'Мелодию играешь ты: промах, и она молчит', 'Серия без ошибок приводит в группу бас и клавиши'],
-    init(m) {
-      const S = Sound.SONGS[this.song]; m.notes = []; m.hits = m.extra = m.combo = m.max = 0; m.crowd = 0;
-      S.bars.forEach((bar, k) => { const ns = bar.filter(e => e.n), u = [...new Set(ns.map(e => e.n))].sort((a, z) => a - z); for (const e of ns) { e.auto = this.mine ? !this.mine(e) : k < 6 && e.t % 4 !== 0; if (!e.auto) m.notes.push({ b: k * 4 + e.t / 4, lane: u.length < 2 ? 1 : Math.round(u.indexOf(e.n) * 3 / (u.length - 1)), n: e.n, len: e.l, st: 0 }); } }); m.end = S.bars.length * 4;
-    },
-    update(m, b, w) {
-      if (m.str) m.str--; const bpm = Sound.SONGS[this.song].bpm, win = (this.win || .13) * bpm / 60; for (const l of lanesHit()) { const n = Judge.press(m, b, l, win); m.str = 16; m.sn = (m.sn || 0) + 1; m.flash = [l, frame]; if (n && n.st === 1) { m.hits++; m.combo++; m.max = Math.max(m.max, m.combo); const top = Math.abs(n.b - b) < win * .45; Sound.lead(n.n, this.full ? 3 : 2, n.len * 15 / bpm); burst(w, 180 + l * 40, 212, top ? 14 : 7, [LANE_COL[l], '#ffffff'], top ? 2.8 : 1.8); if (top) m.top = frame; if ([10, 25, 45].includes(m.combo)) { float(w, 392, 120, (this.full ? ['Качает!', 'Соседи стучат в такт!', 'СТАДИОН ТВОЙ!'] : ['Бас вошёл!', 'Клавиши вошли!', 'ВСЯ ГРУППА!'])[[10, 25, 45].indexOf(m.combo)], '#ffd84a', 80); Sound.sfx.win(); w.shake = 5; } } else { if (!n && b > 6) m.extra++; if (n || b > 6) { if (m.combo > 9) float(w, 392, 120, 'Ой...', '#ff9a9a', 50); m.combo = 0; Sound.sfx.clank(); } } }
-      if (Judge.late(m, b, win)) { if (m.combo > 9) float(w, 392, 120, 'Ой...', '#ff9a9a', 50); m.combo = 0; }
-      const lay = m.combo >= 45 ? 3 : m.combo >= 25 ? 2 : m.combo >= 10 ? 1 : 0; Sound.layer(this.full ? 9 : lay); m.lay = lay; m.crowd = lerp(m.crowd, .25 + lay * .25, .03); m.score = Judge.pct(m); if (b > m.end + 1) m.over = 1; if (lay === 3 && frame % 24 === 0) burst(w, rnd(frame) * VW, 40 + rnd(frame + 1) * 40, 16, ['#ffd84a', '#ff6fa0', '#5fe0e8'], 2.4, .05);
-    },
-    tap(m, x) { const l = Math.floor((x - 160) / 40); if (l >= 0 && l < 4) hit[LANE[l]] = 1; },
-    draw(m, b) {
-      const px = this.full ? clamp(6600 / Sound.SONGS[this.song].bpm, 44, 88) : 48; drawBack(this.back || 'cave', 60 + frame * .1, 0, frame); for (let i = 0; i < 4; i++) { const on = (Math.floor(b) + i) % 2, x = [40, 130, 350, 440][i]; c.globalAlpha = (.1 + m.crowd * .22) * (on ? 1 : .45); c.fillStyle = LANE_COL[(i + Math.floor(b / 4)) & 3]; c.beginPath(); c.moveTo(x, 0); const a = Math.sin(b * .8 + i) * 50; c.lineTo(x + a - 40, 200); c.lineTo(x + a + 40, 200); c.fill(); c.globalAlpha = 1; }
-      c.fillStyle = INK; c.fillRect(0, 196, VW, 74); c.fillStyle = '#5a3a6c'; c.fillRect(0, 198, VW, 8); img(c, ART.amp[b % 1 < .3 ? 1 : 0], 26, 198); img(c, ART.amp[b % 1 < .3 ? 1 : 0], 454, 198);
-      drawHeroAt(c, 'b', m.str ? 12 + m.sn % 4 : 12, 88, 199, false, shortsK()); [['goat', 356, 0], ['ezh', 390, 1], ['bat', 424, 2]].forEach(([k, x, need]) => { const on = this.full || (m.lay || 0) > need; c.globalAlpha = on ? 1 : .35; img(c, danceOf(k, on ? b * 2 : 0), x, 198 - (on ? hopY(b, need * .3) : 0) - (k === 'bat' ? 20 : 0), true); c.globalAlpha = 1; });
-      for (let i = 0; i < 17; i++) { const k = ['goat', 'babka', 'dush', 'ezh', 'sloth', 'muh'][i % 6]; img(c, danceOf(k, b + i), 8 + i * 29, 284 - Math.round(hopY(b, rnd(i)) * (.4 + m.crowd * 2)), i & 1); }
-      c.fillStyle = 'rgba(12,10,16,.78)'; c.fillRect(158, 0, 164, 232); for (let i = 0; i < 4; i++) { const x = 180 + i * 40; c.fillStyle = 'rgba(255,255,255,.12)'; c.fillRect(x - 1, 0, 2, 212); const f = m.flash && m.flash[0] === i ? frame - m.flash[1] : 99; if (f < 8) { c.globalAlpha = .3 - f * .035; c.fillStyle = LANE_COL[i]; c.fillRect(x - 19, 0, 38, 212); c.globalAlpha = 1; } arrowBox(x, 212 + (f < 5 ? 2 : 0), i, { ghost: 1, ch: this.ch }); }
-      for (let k = Math.ceil(b); k < b + 4.5; k++) { c.fillStyle = k % 4 ? 'rgba(255,255,255,.1)' : 'rgba(255,255,255,.28)'; c.fillRect(160, Math.round(212 - (k - b) * px), 160, 1); }
-      for (const n of m.notes) { const y = 212 - (n.b - b) * px; if (y < -10 || n.st === 1 || y > 236) continue; arrowBox(180 + n.lane * 40, y, n.lane, { dim: n.st === 2, ch: this.ch }); }
-      if (b < 8) text(c, b < 4 ? 'Приготовься...' : String(8 - Math.floor(b)), 240, 90, '#ffd84a', { align: 'center', line: INK, scale: b < 4 ? 1 : 3 }); else if (m.combo > 2) { text(c, '×' + m.combo, 88, 108, m.lay === 3 ? '#ffd84a' : '#ffffff', { align: 'center', line: INK, scale: 2 }); }
-    },
+    name: 'Козлиный рок', after: 'c2', song: 'rock', unit: '%', goals: [40, 65, 88], who: 'dj', line: 'Живой звук? Ну-ну. Мелодия на тебе. Промажешь, будет тишина. Неловкая.',
+    how: [TOUCH_UI ? 'Касайся дорожки, когда нота дойдёт до линии' : 'Жми Q S L P, когда нота дойдёт до линии', 'Ноту с хвостом держи, двойную бери двумя пальцами', 'Серия без ошибок приводит в группу бас и клавиши'],
   },
 
   // Три стола, гости наступают, пустые бутылки летят обратно
@@ -159,17 +139,16 @@ const miniStars = () => Object.values(save.mini).reduce((a, b) => a + b, 0), MIN
 const afterLevel = id => { const k = MINI_AFTER[id]; if (k && save.mini[k] === undefined) goto(Mini, k); else goto(Map_); };
 
 const Mini = {
-  enter(id, club) { this.club = club || null; if (club) { this.id = id; this.g = club; this.paused = false; G.w = null; Sound.setDrunk(0); return this.start(); } this.id = id; this.g = MINIS[id]; this.st = 'card'; this.t = 0; this.paused = false; this.m = { score: 0 }; save.at = id; if (save.mini[id] === undefined) save.mini[id] = 0; store(); G.w = null; G.dlg = []; G.cut = false; Play.fresh = []; Play.boss = null; this.fx(); Sound.layer(9); Sound.setDrunk(0); Sound.play('title'); },
+  enter(id) { this.id = id; this.g = MINIS[id]; this.st = 'card'; this.t = 0; this.paused = false; this.m = { score: 0 }; save.at = id; if (save.mini[id] === undefined) save.mini[id] = 0; store(); G.w = null; G.dlg = []; G.cut = false; Play.fresh = []; Play.boss = null; this.fx(); Sound.layer(9); Sound.setDrunk(0); Sound.play('title'); },
   fx() { this.w = { parts: [], floats: [], rings: [], light: 0, shake: 0 }; },
-  start() { this.st = 'play'; this.t = 0; this.fx(); this.m = { score: 0 }; Sound.layer(9); Sound.play(this.g.song, true); this.b0 = Sound.beat(); this.g.init(this.m); },
+  start() { if (this.id === 'rock') return Gig.start({ k: 'rock', d: TOUR.d, title: this.g.name, back: 'cave', mode: 'mini', done: q => { scene = Mini; this.m = { score: q.acc }; this.fx(); this.finish(); }, leave: () => { scene = Mini; this.leave(); } }) || (scene = Gig); this.st = 'play'; this.t = 0; this.fx(); this.m = { score: 0 }; Sound.layer(9); Sound.play(this.g.song, true); this.b0 = Sound.beat(); this.g.init(this.m); },
   beat() { return Sound.beat() - this.b0; },
   pause(on) { if (this.st !== 'play' || this.paused === on) return; this.paused = on; this.sel = 0; Sound.pause(on); },
   finish() {
-    if (this.club) { this.stars = this.g.goals.filter(q => this.m.score >= q).length; this.best = Club.done(this.g, this.m.score); this.heart = false; this.st = 'end'; this.t = 0; Sound.layer(9); Sound.play('title'); if (this.stars) Sound.sfx.win(); else Sound.sfx.bad(); return; }
     const g = this.g, n = g.goals.filter(q => this.m.score >= q).length, old = save.mini[this.id] || 0, was = miniStars(); this.stars = n; this.pay = Math.max(0, n - old) * 15 + 3 + Math.floor((this.m.got || 0) / 3); save.picks += this.pay; save.mini[this.id] = Math.max(old, n); this.heart = was < MINI_HEART && miniStars() >= MINI_HEART; store();
     this.st = 'end'; this.t = 0; Sound.layer(9); Sound.play('title'); if (n) Sound.sfx.win(); else Sound.sfx.bad();
   },
-  leave() { if (this.paused) { this.paused = false; Sound.pause(false); } Sound.layer(9); goto(this.club ? Club : Map_); },
+  leave() { if (this.paused) { this.paused = false; Sound.pause(false); } Sound.layer(9); goto(Map_); },
   items: ['Дальше', 'Сыграть сначала', 'На карту'],
   tap(x, y) { if (this.paused) { const i = Math.floor((y - 117) / 20); if (i >= 0 && i < 3) { this.sel = i; hit.ok = 1; } } else if (this.st === 'play') this.g.tap && this.g.tap(this.m, x, y); else if (this.st === 'end' && y > 212 && x > 240) hit.x = 1; else hit.ok = 1; },
   update() {
@@ -184,7 +163,7 @@ const Mini = {
     if (this.st === 'play') {
       c.save(); if (w.shake) c.translate(Math.round((Math.random() - .5) * w.shake * .5), Math.round((Math.random() - .5) * w.shake * .5)); g.draw(m, this.beat()); drawFx(w, { x: 0, y: 0 }); drawFloats(w, { x: 0, y: 0 }); c.restore();
       const n = g.goals.filter(q => m.score >= q).length; for (let i = 0; i < 3; i++) this.star(420 + i * 18, 6, i < n, 2); if (this.id !== 'hush') text(c, m.score + g.unit, 400, 10, '#ffd84a', { align: 'right', line: INK });
-      if (this.paused) { c.fillStyle = 'rgba(12,10,16,.86)'; c.fillRect(0, 0, VW, VH); text(c, 'Перекур', 240, 48, '#ffd84a', { align: 'center', scale: 3 }); text(c, g.name, 240, 88, '#ff9ac0', { align: 'center' }); this.items.forEach((s, i) => text(c, (i === this.sel ? '→ ' : '') + tr(this.club && i === 2 ? 'К песням' : s), 240, 122 + i * 20, i === this.sel ? '#ffffff' : '#a8a4c0', { align: 'center' })); } return;
+      if (this.paused) { c.fillStyle = 'rgba(12,10,16,.86)'; c.fillRect(0, 0, VW, VH); text(c, 'Перекур', 240, 48, '#ffd84a', { align: 'center', scale: 3 }); text(c, g.name, 240, 88, '#ff9ac0', { align: 'center' }); this.items.forEach((s, i) => text(c, (i === this.sel ? '→ ' : '') + tr(s), 240, 122 + i * 20, i === this.sel ? '#ffffff' : '#a8a4c0', { align: 'center' })); } return;
     }
     drawBack('dawn', frame * .3, 0, frame); c.fillStyle = 'rgba(12,10,16,.35)'; c.fillRect(0, 0, VW, VH); c.fillStyle = INK; c.fillRect(28, 16, 424, 238); c.fillStyle = '#fff4dc'; c.fillRect(30, 18, 420, 234); c.fillStyle = '#e8417a'; c.fillRect(30, 18, 420, 34); text(c, g.name, 240, 28, '#ffffff', { align: 'center', scale: 2 });
     if (this.st === 'card') {
@@ -192,7 +171,7 @@ const Mini = {
       const n = save.mini[this.id]; for (let i = 0; i < 3; i++) { this.star(330 + i * 40, 202, i < n, 2); text(c, g.goals[i] + tr(g.unit).trim().slice(0, 1), 330 + i * 40, 220, '#8a6a5c', { align: 'center' }); } text(c, 'Мини-уровень', 44, 208, '#8a6a5c'); if (frame & 16) text(c, keys('ENTER играть'), 44, 236, '#2f7a46'); text(c, keys('ESC пропустить'), 436, 236, '#8a6a5c', { align: 'right' });
     } else {
       for (let i = 0; i < 3; i++) { const on = i < this.stars && this.t > 14 + i * 14; this.star(180 + i * 60, 70 - (on ? Math.max(0, 8 - (this.t - 14 - i * 14)) : 0), on, 5); } text(c, ['Главное, что все живы!', 'Для начала неплохо!', 'Публика просит ещё!', 'ЛЕГЕНДА!'][this.stars], 240, 126, '#d0386a', { align: 'center', scale: this.stars === 3 ? 2 : 1 });
-      text(c, 'Результат: ' + m.score + g.unit, 240, 150, '#4a2c1c', { align: 'center' }); if (this.club) text(c, this.best ? 'Новый рекорд!' : 'Рекорд: ' + Club.best({ k: this.g.key }, '') + '%', 240, 172, '#a86a1c', { align: 'center' }); else { c.drawImage(ART.pick[0], 214, 163); text(c, '+' + this.pay, 232, 166, '#a86a1c'); const s = miniStars(); text(c, this.heart ? 'Сердце музыканта! Плюс одно сердце навсегда' : s >= MINI_HEART ? 'Все звёзды: ' + s + '/15' : 'Звёзд: ' + s + '. Сердце музыканта дадут за ' + MINI_HEART, 240, 190, this.heart ? '#e8303c' : '#2f7a46', { align: 'center' }); }
+      text(c, 'Результат: ' + m.score + g.unit, 240, 150, '#4a2c1c', { align: 'center' }); c.drawImage(ART.pick[0], 214, 163); text(c, '+' + this.pay, 232, 166, '#a86a1c'); const s = miniStars(); text(c, this.heart ? 'Сердце музыканта! Плюс одно сердце навсегда' : s >= MINI_HEART ? 'Все звёзды: ' + s + '/15' : 'Звёзд: ' + s + '. Сердце музыканта дадут за ' + MINI_HEART, 240, 190, this.heart ? '#e8303c' : '#2f7a46', { align: 'center' });
       text(c, keys('ENTER дальше'), 44, 236, '#2f7a46'); text(c, keys('X ещё раз'), 436, 236, '#8a6a5c', { align: 'right' }); drawFx(w, { x: 0, y: 0 });
     }
   },

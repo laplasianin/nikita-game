@@ -298,6 +298,169 @@ ENTER войти|ENTER to go in|ENTER entrar
 Ленивцепад|Slothfall|Lluvia de perezosos
 Козлиный рок|Goat Rock|Rock caprino
 Рок-гараж|Rock Garage|Garaje rock
+Куплет|Verse|Verso
+Припев|Chorus|Coro
+Соло|Solo|Punteo
+Вступление|Opening|Entrada
+Тема|Theme|Motivo
+Финал|Grand finale|Gran final
+Песня|Song|Canción
+Три аккорда за гаражами|Three Chords Behind the Garages|Tres acordes tras los garajes
+в духе Ramones|in the spirit of Ramones|al estilo de Ramones
+Раз, два, три, четыре! Четвёртый аккорд потеряли по дороге.|One, two, three, four! The fourth chord got lost on the way.|¡Un, dos, tres, cuatro! El cuarto acorde se perdió por el camino.
+Чёрная наковальня|Black Anvil|Yunque negro
+в духе Black Sabbath|in the spirit of Black Sabbath|al estilo de Black Sabbath
+Так тяжело, что усилитель просит присесть.|So heavy that the amp asks to sit down.|Tan pesada que el ampli pide sentarse.
+Гостиница «Турист»|Hotel Tourist|Hotel Turista
+в духе Eagles|in the spirit of Eagles|al estilo de Eagles
+Выписаться можно когда угодно. Но кто сдаст ключ и полотенце?|Check out any time you like. But who returns the key and the towel?|Puedes irte cuando quieras. Pero ¿quién devuelve la llave y la toalla?
+Соседи, подпевайте|Neighbors, Sing Along|Vecinos, canten conmigo
+в духе Queen|in the spirit of Queen|al estilo de Queen
+Стучите по батареям. Сегодня можно всем.|Bang on the pipes. Today everyone may.|Golpeen las tuberías. Hoy se permite todo.
+Чижик-Пыжик|Chizhik-Pyzhik|Chízhik-Pízhik
+народная, на бис|folk tune, encore|popular, para el bis
+Где ты был? В гараже. Что ты делал? Шумел.|Where have you been? In the garage. Doing what? Noise.|¿Dónde estabas? En el garaje. ¿Qué hacías? Ruido.
+Во поле берёза|Birch in the Field|El abedul en el campo
+Люли-люли, перегруз на все деньги.|Lyuli-lyuli, all the distortion money can buy.|Liuli-liuli, distorsión a tope.
+Судьба стучит|Fate Is Knocking|El destino llama
+Бетховен, Пятая, на бис|Beethoven's Fifth, encore|Beethoven, la Quinta, bis
+Та-та-та-ТАМ! Это соседи. Или судьба. Не открывай.|Da-da-da-DUM! It's the neighbors. Or fate. Don't open.|¡Ta-ta-ta-CHÁN! Los vecinos. O el destino. No abras.
+Турецкий марш|Turkish March|Marcha turca
+Моцарт, на бис|Mozart, encore|Mozart, para el bis
+Моцарт написал это без усилителя. Бедняга.|Mozart wrote this without an amp. Poor guy.|Mozart la escribió sin ampli. Pobre.
+Полёт шмеля|Flight of the Bumblebee|El vuelo del moscardón
+Римский-Корсаков, на бис|Rimsky-Korsakov, encore|Rimski-Kórsakov, para el bis
+Самый быстрый шмель в горах. Пальцы застраховать заранее.|The fastest bee in the mountains. Insure your fingers first.|El más rápido de la montaña. Asegura tus dedos antes.
+Держи!|Hold!|¡Mantén!
+Вместе!|Both!|¡Juntas!
+Идеально!|Perfect!|¡Perfecto!
+Идеально|Perfect|Perfecto
+Рано|Early|Pronto
+Поздно|Late|Tarde
+Мимо|Miss|Fallo
+Лишняя!|Extra!|¡Sobra!
+Отпущено рано|Let go too soon|Soltada pronto
+Серия сорвана|Streak lost|Racha perdida
+СОЛО: коснись слева|SOLO: tap the left|SOLO: toca izquierda
+СОЛО: жми ПРОБЕЛ|SOLO: hit SPACE|SOLO: pulsa ESPACIO
+СОЛО! Очки ×2|SOLO! Score ×2|¡SOLO! Puntos ×2
+Соло отыграно|Solo is over|Fin del solo
+Серия |Streak |Racha 
+ЗАЛ РЕВЁТ!|THE CROWD ROARS!|¡EL PÚBLICO RUGE!
+Публика расходится...|The crowd is leaving...|El público se va...
+Готово! Можно на сцену|Done! Ready for the stage|¡Listo! Al escenario
+Чисто! Теперь быстрее|Clean! Now faster|¡Limpio! Ahora más rápido
+Помедленнее...|A bit slower...|Más despacio...
+Ещё круг|One more loop|Otra vuelta
+Разучить это место|Practice this part|Ensayar esta parte
+Настроить звук|Adjust the sound|Ajustar el sonido
+Круг сначала|Restart the loop|Reiniciar la vuelta
+Вернуться в поход|Back to the hike|Volver a la ruta
+КОНЦЕРТ СОРВАН|SHOW OVER|SE ACABÓ
+Концерт сорван|The show is over|Concierto cancelado
+Сыграно: |Played: |Tocado: 
+%. Публика ещё вернётся!|%. The crowd will be back!|%. ¡El público volverá!
+Репетиция|Rehearsal|Ensayo
+Темп: |Tempo: |Tempo: 
+Прошлый круг: |Last loop: |Vuelta anterior: 
+ESC хватит|ESC enough|ESC basta
+Очки|Score|Puntos
+Точность|Accuracy|Precisión
+Точность |Accuracy |Precisión 
+%. Нужно 50%!|%. You need 50%!|%. ¡Necesitas 50%!
+Лучшая серия|Best streak|Mejor racha
+Чаще всего мимо: |Weakest spot: |Punto débil: 
+такты |bars |compases 
+Ни одного слабого места!|No weak spots!|¡Ni un punto débil!
+Торопишься на |Rushing by |Te adelantas 
+Опаздываешь на |Dragging by |Te retrasas 
+ мс| ms| ms
+ENTER выбрать|ENTER select|ENTER elegir
+Настройка звука|Sound setup|Ajuste de sonido
+Коснись экрана на каждый удар барабана, раз десять. Слушай, а не смотри|Tap the screen on every drum hit, ten times or so. Listen, don't look|Toca la pantalla con cada golpe de batería, unas diez veces. Escucha, no mires
+Жми ПРОБЕЛ на каждый удар барабана, раз десять. Слушай, а не смотри|Press SPACE on every drum hit, ten times or so. Listen, don't look|Pulsa ESPACIO con cada golpe de batería, unas diez veces. Escucha, no mires
+Задержка: |Delay: |Retraso: 
+Готово! Можно сохранять|Done! You can save|¡Listo! Puedes guardar
+Ударов: |Hits: |Golpes: 
+Сохранить|Save|Guardar
+← → вручную   ENTER сохранить   ESC отмена|← → by hand   ENTER save   ESC cancel|← → a mano   ENTER guardar   ESC cancelar
+Если всё и так в такт, ничего не меняй|If it's already in time, leave it alone|Si ya va a compás, no cambies nada
+Гараж|Garage|Garaje
+Двор|Courtyard|Patio
+Клуб|Club|Club
+Фестиваль|Festival|Festival
+Стадион «Эльбрус»|Elbrus Stadium|Estadio Elbrús
+Шесть зрителей, из них один ёж. С чего-то надо начинать.|Six fans, one of them a hedgehog. Gotta start somewhere.|Seis fans, uno es un erizo. Por algo se empieza.
+Соседи уже в окнах. Кто-то подпевает, кто-то ищет тапок.|Neighbors at the windows. Some sing, some look for a slipper.|Vecinos en las ventanas. Unos cantan, otros buscan zapatilla.
+Подвал, неон и один туалет на всех. Настоящий рок.|A basement, neon and one toilet for all. Real rock.|Un sótano, neón y un solo baño. Rock de verdad.
+Палатки, флаги и очередь за шашлыком. Борис доволен.|Tents, flags and a kebab queue. Boris is happy.|Carpas, banderas y cola de brochetas. Boris, feliz.
+Самая высокая сцена страны. Дышать нечем, но все поют.|The highest stage around. No air, yet everyone sings.|El escenario más alto. No hay aire, pero todos cantan.
+Походная|Trail guitar|De ruta
+Своя, родная. Пахнет костром|Your good old one. Smells of campfire|La tuya de siempre. Huele a hoguera
+Красная молния|Red Lightning|Rayo rojo
+Злая, с перегрузом|Angry and distorted|Furiosa y distorsionada
+Морская волна|Sea Wave|Ola marina
+Поёт за двоих|Sings for two|Canta por dos
+Наковальня|The Anvil|El yunque
+Низкая и тяжёлая|Low and heavy|Grave y pesada
+Хрустальная|Crystal|De cristal
+Звенит, как ледник|Rings like a glacier|Suena como un glaciar
+Золотой Эльбрус|Golden Elbrus|Elbrús dorado
+Две гитары в одной|Two guitars in one|Dos guitarras en una
+Походный|Trail outfit|De ruta
+Косуха|Biker jacket|Cazadora
+Глэм|Glam|Glam
+Диско|Disco|Disco
+Снежный|Snowy|Nevado
+Легенда|Legend|Leyenda
+РОК|ROCK|ROCK
+жив|lives|vive
+КЛУБ|CLUB|CLUB
+«Подвал»|Basement|Sótano
+Турне|Tour|Gira
+ТУРНЕ|TOUR|GIRA
+Свободная игра|Free play|Juego libre
+Гитары и костюмы|Guitars and outfits|Guitarras y trajes
+Гитары|Guitars|Guitarras
+Костюмы|Outfits|Trajes
+Сначала сыграй на бис на прошлой сцене|Play the encore on the previous stage first|Primero toca el bis en el escenario anterior
+На бис зовут, когда обе песни получили звезду|Earn a star on both songs to unlock the encore|Gana una estrella en ambas canciones para el bis
+Публика кричит: «БИС!»|The crowd: "ENCORE!"|El público: "¡OTRA!"
+Открыта сцена: |New stage: |Nuevo escenario: 
+Звёзды: |Stars: |Estrellas: 
+Пять сцен от гаража до Эльбруса. На каждой свои песни, бис и гитара в подарок|Five stages from the garage to Elbrus. Each has its songs, an encore and a guitar as a gift|Cinco escenarios, del garaje al Elbrús. Cada uno con canciones, bis y guitarra de regalo
+Любая песня на любой сложности|Any song on any difficulty|Cualquier canción y dificultad
+Любой кусок по кругу: сначала медленно, потом быстрее|Any part in a loop: slow at first, then faster|Cualquier parte en bucle: primero lento, luego rápido
+Гитары звучат по-разному. Играть с ними можно и в походе|Every guitar sounds different. Take them on the hike too|Cada guitarra suena distinta. También sirven en la ruta
+Если в наушниках звук опаздывает|If the sound lags in your headphones|Si el sonido llega tarde a tus auriculares
+↑ ↓ выбор   ENTER дальше   ESC назад|↑ ↓ select   ENTER next   ESC back|↑ ↓ elegir   ENTER seguir   ESC volver
+БИС: ???|ENCORE: ???|BIS: ???
+БИС: |ENCORE: |BIS: 
+Сложность: |Difficulty: |Dificultad: 
+Тут концерт не сорвётся. Нот меньше|Fewer notes, and the show can't fail|Menos notas y el concierto no puede fracasar
+Публика может уйти!|The crowd may walk out!|¡El público puede irse!
+Всё сам. Публика строгая|All on you. A strict crowd|Todo tuyo. Público exigente
+Награда за бис: |Encore reward: |Premio del bis: 
+гитара |guitar: |guitarra: 
+← → сцена   ↑ ↓ песня   ENTER играть   ESC назад|← → stage   ↑ ↓ song   ENTER play   ESC back|← → lugar   ↑ ↓ canción   ENTER tocar   ESC salir
+↑ ↓ песня   ← → сложность   ENTER играть|↑ ↓ song   ← → difficulty   ENTER play|↑ ↓ canción   ← → dificultad   ENTER tocar
+↑ ↓ песня   ← → сложность   ENTER дальше|↑ ↓ song   ← → difficulty   ENTER next|↑ ↓ canción   ← → dificultad   ENTER seguir
+Что репетируем?|What to rehearse?|¿Qué ensayamos?
+↑ ↓ место   ← → сложность   ENTER начать|↑ ↓ part   ← → difficulty   ENTER start|↑ ↓ parte   ← → dificultad   ENTER empezar
+Носи на здоровье. Видно и в походе|Wear it well. It shows on the hike too|Que lo disfrutes. También se ve en la ruta
+Сыграй на бис. Сцена: |Play the encore. Stage: |Toca el bis. Escenario: 
+Нужно звёзд: |Stars needed: |Estrellas necesarias: 
+. Есть: |. You have: |. Tienes: 
+↑ ↓ ← → выбор   ENTER взять   ESC назад|↑ ↓ ← → select   ENTER take   ESC back|↑ ↓ ← → elegir   ENTER tomar   ESC volver
+НОВАЯ ГИТАРА!|NEW GUITAR!|¡GUITARRA NUEVA!
+НОВЫЙ КОСТЮМ!|NEW OUTFIT!|¡TRAJE NUEVO!
+Афиша: рок-турне|Poster: rock tour|Cartel: gira de rock
+Сыграть для местных|Play for the locals|Tocar para los vecinos
+Сыграть ещё раз|Play again|Tocar otra vez
+Местные в восторге! +|The locals love it! +|¡A los vecinos les encanta! +
+Местные в восторге!|The locals love it!|¡A los vecinos les encanta!
+Касайся дорожки, когда нота дойдёт до линии|Tap the lane when the note reaches the line|Toca el carril cuando la nota llegue a la línea
+Ноту с хвостом держи, двойную бери двумя пальцами|Hold notes with tails, hit doubles with two fingers|Mantén las notas con cola; las dobles, con dos dedos
 РОК-ГАРАЖ|ROCK GARAGE|GARAJE ROCK
 Полегче|Easy|Fácil
 Нормально|Normal|Normal

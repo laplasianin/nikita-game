@@ -307,16 +307,22 @@ function loadHero(cb) {
   let n = 0; const go = (key, src, cell) => { const im = new Image(); im.onload = () => { HERO[key] = { im, cell, cache: {} }; if (++n === 2) cb(); }; im.src = src; };
   go('s', HERO_S, 64); go('b', HERO_B, 96);
 }
+// Гитара и костюм — перекраска палитры спрайта: видно во всей игре. Гитара: светлое дерево, тень, блик. Одежда: рубашка (3 тона), шорты (2 тона), кроссовки (2 тона)
+const LOOK = { gtr: 'wood', suit: 'none' }, LOOKS = (() => {
+  const g = (a, b, d) => ({ f5b04a: a, a05f22: b, d98a2e: d }), s = (a, b, d, e, f, m, n) => ({ a3c2f0: a, '84a3dc': b, '5f7dbb': d, '24386f': e, '16244f': f, ...(m ? { f4f4fa: m, c6cadd: n } : {}) });
+  return { gtr: { bolt: g(0xe8303c, 0x8a1424, 0xff7a6a), twin: g(0x3ac8b0, 0x1c6a78, 0xa8f4d8), anvil: g(0x4a4458, 0x1c1826, 0x8a84a8), ice: g(0xa8e4ff, 0x5a94d8, 0xffffff), gold: g(0xffd84a, 0xb07a14, 0xfff8c0) },
+    suit: { rock: s(0x3a3644, 0x2a2632, 0x1a1720, 0x4a4060, 0x2e2740), glam: s(0xff7ac0, 0xe0509c, 0xa82c74, 0x7a3ac8, 0x4a1c8a, 0xffe060, 0xd8a820), disco: s(0xffe9a8, 0xe8c870, 0xb08c3c, 0xe8417a, 0x9c1c4c), snow: s(0xffffff, 0xd8e8fa, 0x9ab8e0, 0x2f9ac8, 0x1c6490, 0xff7a4a, 0xc04a24), star: s(0xffd84a, 0xf0a828, 0xb0701c, 0x9c1c3c, 0x5c0c24, 0xffffff, 0xe0e0f0) } };
+})();
 // k: 0..8 — какая доля ленивцев вернулась на шорты
 function heroSheet(key, k) {
-  const h = HERO[key]; k = Math.max(0, Math.min(8, k)); if (h.cache[k]) return h.cache[k];
+  const h = HERO[key]; k = Math.max(0, Math.min(8, k)); const id = k + LOOK.gtr + LOOK.suit, swap = { ...(LOOKS.gtr[LOOK.gtr] || {}), ...(LOOKS.suit[LOOK.suit] || {}) }; if (h.cache[id]) return h.cache[id];
   const c = mkCanvas(h.im.width, h.im.height), x = c.getContext('2d'); x.drawImage(h.im, 0, 0);
   const d = x.getImageData(0, 0, c.width, c.height), a = d.data;
   for (let i = 0; i < a.length; i += 4) if (a[i + 3] && a[i] === 90 && a[i + 1] === 162 && a[i + 2] === 230) {
     const p = i / 4, px = p % h.cell, py = Math.floor(p / c.width) % h.cell, on = rnd((px >> 1) * 7 + (py >> 1) * 13) * 8 < k;
     const col = on ? [170, 220, 255] : [36, 56, 111]; a[i] = col[0]; a[i + 1] = col[1]; a[i + 2] = col[2];
-  }
-  x.putImageData(d, 0, 0); return h.cache[k] = c;
+  } else if (a[i + 3]) { const q = swap[(a[i] << 16 | a[i + 1] << 8 | a[i + 2]).toString(16).padStart(6, '0')]; if (q) { a[i] = q >> 16; a[i + 1] = q >> 8 & 255; a[i + 2] = q & 255; } }
+  x.putImageData(d, 0, 0); return h.cache[id] = c;
 }
 
 // --- Текст ---
