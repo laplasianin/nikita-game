@@ -65,7 +65,9 @@ const Sound = (() => {
       if (e.l >= 2) tone('p12', freq(e.n), t + st * 1.5, e.l * st * .6, .035, { bus: b }); // эхо
       if (pass % 2) { let h = e.n - 3; while (!nn.some(q => (q - h) % 12 === 0)) h--; tone('p50', freq(h), t, e.l * st * .8, .05, { bus: b }); }
     }
-    const bass = (m, l) => tone('triangle', freq(m), t, l * st, .34, { bus: b }), root = c.root - 12;
+    const root = c.root - 12, bass = (m, l) => { if (!o.bass) tone('triangle', freq(m), t, l * st, .34, { bus: b }); };
+    if (o.bass && layer > 0 && o.bass[k] !== '.') { let l = 1; while (k + l < 16 && o.bass[k + l] === '.') l++; tone('triangle', freq(root + { R: 0, 3: nn[1] - nn[0], 5: 7, 7: 10, 8: 12 }[o.bass[k]]), t, Math.min(l, 5) * st * .92, .36, { bus: b }); }
+    if (o.harm) for (const e of s.bars[bar]) if (e.t === k && e.n) { let h = e.n - 3; while (!nn.some(q => (q - h) % 12 === 0)) h--; tone('p50', freq(h), t, e.l * st * .85, .055, { bus: b }); }
     if (layer < 1) { /* только барабаны */ } else if (style === 'oom') { if (k % 8 === 0) bass(k ? root + 7 : root, 3); if (k % 8 === 4 || k % 8 === 6) for (const q of nn) tone('p50', freq(q + 12), t, .09, .03, { bus: b }); }
     else if (style === 'drive') { if (k % 2 === 0) bass(k % 8 === 6 ? root + 12 : root, 1.7); if (layer > 1 && k % 4 === 2) for (const q of nn) tone('p25', freq(q + 12), t, .07, .028, { bus: b }); }
     else if (style === 'power') { // X — открытый аккорд, x — приглушённый удар
