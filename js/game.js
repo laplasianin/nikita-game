@@ -343,6 +343,8 @@ const Map_ = {
   },
 };
 // --- Заставка ---
+// Номер выпуска: виден на заставке. Менять вместе с ?v= в index.html
+const VERSION = 'v9  27.12.2026';
 const Title = {
   woke: !!window.__manual, // браузер разрешает звук только после нажатия: первое будит музыку, второе уже выбирает пункт
   layout() { const row = this.items; let x = 240 - row.reduce((a, q) => a + tr(q).length * 8 + 20, -20) / 2; return row.map(q => { const o = { q, x, y: 124, w: tr(q).length * 8 }; x += o.w + 20; return o; }); },
@@ -350,7 +352,7 @@ const Title = {
   enter() { Sound.play('title'); Sound.setDrunk(0); this.sel = 0; this.wipe = 0; G.dlg = []; G.cut = false; Play.fresh = []; Play.boss = null; const old = Object.keys(save.done).length || save.picks || countSloths(); this.items = old ? ['Продолжить', 'Начать заново'] : ['В горы!']; if (save.end) this.items.push('Вечеринка'); this.items.push('Рок-гараж'); },
   update() {
     if (hit.h) { nextLang(); Sound.sfx.menu(); } if (!this.woke) { this.woke = Object.values(hit).some(Boolean); return; } const n = this.items.length; if (this.wipe && (hit.l || hit.r || hit.up || hit.d)) { this.wipe = 0; this.items = this.items.map(q => q === 'Точно стереть?' ? 'Начать заново' : q); } if (hit.l || hit.up) { this.sel = (this.sel + n - 1) % n; Sound.sfx.menu(); } if (hit.r || hit.d) { this.sel = (this.sel + 1) % n; Sound.sfx.menu(); }
-    if (anyOk()) { Sound.sfx.fire(); const s = this.items[this.sel]; if (s === 'Продолжить') goto(Map_); else if (s === 'Вечеринка') goto(Party); else if (s === 'Рок-гараж') goto(Club); else if (s === 'Начать заново') { this.wipe = 1; this.items[this.sel] = 'Точно стереть?'; } else { save = fresh0(); store(); goto(Intro); } }
+    if (anyOk()) { Sound.sfx.fire(); const s = this.items[this.sel]; if (s === 'Продолжить') goto(Map_); else if (s === 'Вечеринка') goto(Party); else if (s === 'Рок-гараж') goto(Club, null); else if (s === 'Начать заново') { this.wipe = 1; this.items[this.sel] = 'Точно стереть?'; } else { save = fresh0(); store(); goto(Intro); } }
   },
   draw() {
     const b = Sound.beat(), hop = i => Math.round(Math.abs(Math.sin((b + i * .5) * Math.PI)) * 5); drawBack('dawn', frame * .25, 0, frame);
@@ -360,6 +362,7 @@ const Title = {
     drawHeroAt(c, 'b', 12 + Math.floor(b * 2) % 4, 232, 234, false, shortsK()); if (frame % 26 === 0) this.ns = [...(this.ns || []).slice(-6), { x: 268, y: 176, t: 0, c: ['#ffd84a', '#ff6fa0', '#5fe0e8'][frame % 3] }]; for (const n of this.ns || []) { n.t++; if (n.t < 80) text(c, '♪', n.x + n.t * .5 + Math.sin(n.t / 8) * 5, n.y - n.t * .7, n.c, { line: INK }); }
     const s = tr('НИКИТА'); [...s].forEach((ch, i) => { const x = 96 + i * 48, y = 26 + Math.round(Math.sin(frame / 22 + i * .7) * 3); text(c, ch, x, y, '#ffd84a', { scale: 6, line: INK }); text(c, ch, x, y - 2, '#fff4c0', { scale: 6 }); text(c, ch, x, y + 2, '#ffb02a', { scale: 6 }); });
     LANGS.forEach((l, i) => { const on = l === lang, x = 354 + i * 40; c.fillStyle = INK; c.fillRect(x, 2, 38, 15); c.fillStyle = on ? '#e8417a' : '#4a3a78'; c.fillRect(x + 1, 3, 36, 13); text(c, LANG_N[l], x + 19, 6, on ? '#ffffff' : '#c6b8e8', { align: 'center' }); }); text(c, 'ТИШЕ, ГОРЫ!', 240, 88, '#ffffff', { align: 'center', scale: 2, line: INK });
+    text(c, VERSION, 6, 6, '#ffe9b8', { line: INK });
     if (!this.woke) { if (frame % 60 < 42) text(c, TOUCH ? 'Коснись экрана' : 'Нажми любую клавишу', 240, 124, '#ffffff', { align: 'center', line: INK }); } else this.layout().forEach(({ q, x, y, w }, i) => { const on = i === this.sel; if (on) { c.fillStyle = INK; c.fillRect(Math.round(x) - 7, y - 5, w + 14, 18); c.fillStyle = '#e8417a'; c.fillRect(Math.round(x) - 6, y - 4, w + 12, 16); } text(c, q, x, y, '#ffffff', on ? {} : { line: INK }); });
     if (this.woke) text(c, TOUCH ? 'Выбери пункт меню' : 'ENTER играть   ← → выбор   M звук   L язык', 240, 246, '#ffe9b8', { align: 'center', line: INK }); text(c, '18+  Трюки выполнял профессионал в шортах', 240, 259, '#e8c890', { align: 'center', line: INK });
   },
