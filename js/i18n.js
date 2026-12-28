@@ -297,6 +297,38 @@ ENTER войти|ENTER to go in|ENTER entrar
 Джем у костра|Campfire Jam|Jam en la hoguera
 Ленивцепад|Slothfall|Lluvia de perezosos
 Козлиный рок|Goat Rock|Rock caprino
+Рок-гараж|Rock Garage|Garaje rock
+РОК-ГАРАЖ|ROCK GARAGE|GARAJE ROCK
+Полегче|Easy|Fácil
+Нормально|Normal|Normal
+Все ноты|Every note|Todas las notas
+Ода к радости|Ode to Joy|Himno a la alegría
+Бетховен, панк-версия|Beethoven, punk version|Beethoven, versión punk
+Мелодию знает каждый. Бетховен глухой, так что жаловаться не будет.|Everyone knows the tune. Beethoven is deaf, so he won't complain.|Todos conocen la melodía. Beethoven es sordo, así que no se quejará.
+Туман над стеной|Fog over the Wall|Niebla sobre el muro
+в духе Pink Floyd|in the spirit of Pink Floyd|al estilo de Pink Floyd
+Медленно и печально. Козёл смотрит вдаль и всё понимает.|Slow and sad. The goat gazes into the distance and gets it.|Lento y triste. La cabra mira a lo lejos y lo entiende todo.
+Лестница на Эльбрус|Stairway to Elbrus|Escalera al Elbrús
+в духе Led Zeppelin|in the spirit of Led Zeppelin|al estilo de Led Zeppelin
+Начинается тихо, а потом кто-то включает усилитель.|Starts quietly, then somebody turns on the amp.|Empieza suave y luego alguien enciende el ampli.
+Дым над мангалом|Smoke on the Grill|Humo sobre la parrilla
+в духе Deep Purple|in the spirit of Deep Purple|al estilo de Deep Purple
+Орган, гитара и шашлык. Соседи уже знают слова.|Organ, guitar and kebab. The neighbors know the words by now.|Órgano, guitarra y brochetas. Los vecinos ya se saben la letra.
+Двести двадцать|Two Hundred Twenty|Doscientos veinte
+в духе AC/DC|in the spirit of AC/DC|al estilo de AC/DC
+Три аккорда, шорты и розетка. Больше ничего не нужно.|Three chords, shorts and a socket. That's all you need.|Tres acordes, bermudas y un enchufe. No hace falta más.
+В пещере горного короля|In the Hall of the Mountain King|En la gruta del rey de la montaña
+Григ, метал-версия|Grieg, metal version|Grieg, versión metal
+Написано про троллей, но ежи тоже довольны.|Written about trolls, but the hedgehogs like it too.|Escrita sobre troles, pero a los erizos también les gusta.
+ESC назад|ESC back|ESC volver
+Назад|Back|Volver
+↑ ↓ песня   ← → сложность|↑ ↓ song   ← → difficulty|↑ ↓ canción   ← → dificultad
+К песням|To the songs|A las canciones
+Новый рекорд!|New record!|¡Nuevo récord!
+Рекорд: |Best: |Récord: 
+Качает!|It rocks!|¡Qué ritmo!
+Соседи стучат в такт!|Neighbors bang in time!|¡Los vecinos golpean al compás!
+СТАДИОН ТВОЙ!|THE STADIUM IS YOURS!|¡EL ESTADIO ES TUYO!
 Бар «У Бориса»|Boris's Bar|El bar de Boris
 Не буди Аркадьевну|Don't Wake Madame|No la despiertes
 Покажу рифф, а ты повтори. Собьёшься, сделаем вид, что это джаз.|I show you a riff, you repeat it. If you slip, we'll call it jazz.|Te enseño un riff y lo repites. Si fallas, diremos que es jazz.

@@ -343,10 +343,10 @@ const Title = {
   woke: !!window.__manual, // браузер разрешает звук только после нажатия: первое будит музыку, второе уже выбирает пункт
   layout() { const row = this.items; let x = 240 - row.reduce((a, q) => a + tr(q).length * 8 + 20, -20) / 2; return row.map(q => { const o = { q, x, y: 124, w: tr(q).length * 8 }; x += o.w + 20; return o; }); },
   at(x, y) { return this.layout().findIndex(o => x > o.x - 10 && x < o.x + o.w + 10 && y > o.y - 8 && y < o.y + 15); },
-  enter() { Sound.play('title'); Sound.setDrunk(0); this.sel = 0; this.wipe = 0; G.dlg = []; G.cut = false; Play.fresh = []; Play.boss = null; const old = Object.keys(save.done).length || save.picks || countSloths(); this.items = old ? ['Продолжить', 'Начать заново'] : ['В горы!']; if (save.end) this.items.push('Вечеринка'); },
+  enter() { Sound.play('title'); Sound.setDrunk(0); this.sel = 0; this.wipe = 0; G.dlg = []; G.cut = false; Play.fresh = []; Play.boss = null; const old = Object.keys(save.done).length || save.picks || countSloths(); this.items = old ? ['Продолжить', 'Начать заново'] : ['В горы!']; if (save.end) this.items.push('Вечеринка'); this.items.push('Рок-гараж'); },
   update() {
     if (hit.h) { nextLang(); Sound.sfx.menu(); } if (!this.woke) { this.woke = Object.values(hit).some(Boolean); return; } const n = this.items.length; if (this.wipe && (hit.l || hit.r || hit.up || hit.d)) { this.wipe = 0; this.items = this.items.map(q => q === 'Точно стереть?' ? 'Начать заново' : q); } if (hit.l || hit.up) { this.sel = (this.sel + n - 1) % n; Sound.sfx.menu(); } if (hit.r || hit.d) { this.sel = (this.sel + 1) % n; Sound.sfx.menu(); }
-    if (anyOk()) { Sound.sfx.fire(); const s = this.items[this.sel]; if (s === 'Продолжить') goto(Map_); else if (s === 'Вечеринка') goto(Party); else if (s === 'Начать заново') { this.wipe = 1; this.items[this.sel] = 'Точно стереть?'; } else { save = fresh0(); store(); goto(Intro); } }
+    if (anyOk()) { Sound.sfx.fire(); const s = this.items[this.sel]; if (s === 'Продолжить') goto(Map_); else if (s === 'Вечеринка') goto(Party); else if (s === 'Рок-гараж') goto(Club); else if (s === 'Начать заново') { this.wipe = 1; this.items[this.sel] = 'Точно стереть?'; } else { save = fresh0(); store(); goto(Intro); } }
   },
   draw() {
     const b = Sound.beat(), hop = i => Math.round(Math.abs(Math.sin((b + i * .5) * Math.PI)) * 5); drawBack('dawn', frame * .25, 0, frame);

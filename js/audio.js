@@ -1,6 +1,6 @@
 // Чиптюн-движок на WebAudio: два пульса, треугольник, шум и гитара. Ритм музыки — часы всей игры.
 const Sound = (() => {
-  let ac, out, filt, lfoGain, musicBus, noiseBuf, waves = {}, song = null, start = 0, step = 0, muted = false, drunk = 0, fake = null, paused = false, delta = 0, last = 0, live = false, layer = 9; // layer: 0 барабаны, 1 бас, 2 аккорды, 3+ всё
+  let ac, dist, out, filt, lfoGain, musicBus, noiseBuf, waves = {}, song = null, start = 0, step = 0, muted = false, drunk = 0, fake = null, paused = false, delta = 0, last = 0, live = false, layer = 9; // layer: 0 барабаны, 1 бас, 2 аккорды, 3+ всё
   const N = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 };
   const midi = n => { const m = /^([A-G])([#b]?)(\d)$/.exec(n); return 12 * (+m[3] + 1) + N[m[1]] + (m[2] === '#' ? 1 : m[2] === 'b' ? -1 : 0); };
   const freq = m => 440 * Math.pow(2, (m - 69) / 12);
@@ -29,7 +29,7 @@ const Sound = (() => {
     belka: { bpm: 150, style: 'drive', drums: ['K.h.S.hhK.h.S.h.', 'KKh.S.hhKKhKS.SS'], ch: 'Em F Em F C B7 Em B7', mel: ['E5.1 F5.1 E5.1 D#5.1 E5.4 B4.4 E5.4', 'F5.1 G5.1 F5.1 E5.1 F5.4 C5.4 F5.4', 'E5.2 G5.2 B5.2 G5.2 E6.4 B5.4', 'F5.2 A5.2 C6.2 A5.2 F5.8', 'C5.2 E5.2 G5.4 C6.4 G5.4', 'D#5.2 F#5.2 B5.4 A5.4 F#5.4', 'G5.2 F#5.2 E5.4 B5.4 G5.4', 'F#5.4 D#5.4 B4.8'] },
     summit: { bpm: 156, style: 'drive', drums: ['K.h.S.h.K.K.S.h.', 'K.hhS.hhK.K.S.SS'], ch: 'Am F C G Am F E7 E7', mel: ['A4.2 C5.2 E5.4 A5.6 G5.2', 'F5.4 A5.4 G5.2 F5.2 C5.4', 'E5.4 G5.4 C6.6 B5.2', 'B5.4 D5.4 G5.8', 'A5.4 E5.2 A5.2 C6.4 B5.2 A5.2', 'A5.2 G5.2 F5.4 C6.4 A5.4', 'G#5.4 B5.4 E5.8', 'E5.2 F#5.2 G#5.2 B5.2 D6.4 B5.4'] },
   };
-  for (const k in SONGS) { const s = SONGS[k]; s.chords = s.ch.split(' ').map(chord); s.bars = s.mel.map(parse); }
+  const prep = s => { s.chords = s.ch.trim().split(' ').map(chord); s.bars = s.mel.map(parse); if (s.chords.length !== s.bars.length && s.lead) throw new Error('chords/bars ' + s.ch); }; for (const k in SONGS) prep(SONGS[k]);
 
   function pulse(d) { const n = 24, re = new Float32Array(n), im = new Float32Array(n); for (let i = 1; i < n; i++) im[i] = 2 / (i * Math.PI) * Math.sin(Math.PI * i * d); return ac.createPeriodicWave(re, im); }
   function init() {
@@ -38,6 +38,7 @@ const Sound = (() => {
     ac = new AC(); if (ac.state === 'suspended') ac.resume();
     out = ac.createGain(); out.gain.value = muted ? 0 : 1.35; const cmp = ac.createDynamicsCompressor(); out.connect(cmp); cmp.connect(ac.destination);
     filt = ac.createBiquadFilter(); filt.type = 'lowpass'; filt.frequency.value = 16000; filt.connect(out); musicBus = ac.createGain(); musicBus.gain.value = .62; musicBus.connect(filt);
+    dist = ac.createGain(); dist.gain.value = 2.6; const ws = ac.createWaveShaper(), cab = ac.createBiquadFilter(), dg = ac.createGain(), cv = new Float32Array(513); for (let i = 0; i < 513; i++) cv[i] = Math.tanh((i / 256 - 1) * 3); ws.curve = cv; cab.type = 'lowpass'; cab.frequency.value = 3200; dg.gain.value = .2; dist.connect(ws); ws.connect(cab); cab.connect(dg); dg.connect(musicBus); // перегруженная гитара
     const lfo = ac.createOscillator(); lfo.frequency.value = .8; lfoGain = ac.createGain(); lfoGain.gain.value = 0; lfo.connect(lfoGain); lfo.start();
     noiseBuf = ac.createBuffer(1, ac.sampleRate, ac.sampleRate); const d = noiseBuf.getChannelData(0); let v = 0; for (let i = 0; i < d.length; i++) { if (i % 3 === 0) v = Math.random() * 2 - 1; d[i] = v; }
     waves = { p12: pulse(.125), p25: pulse(.25), p50: pulse(.5) };
@@ -45,10 +46,10 @@ const Sound = (() => {
     setInterval(pump, 25);
   }
   // Одна нота: f может скользить к f2
-  function tone(w, f, t, len, vol, { f2, bus = out, att = .003, wob = true } = {}) {
+  function tone(w, f, t, len, vol, { f2, bus = out, att = .003, wob = true, sus = 0 } = {}) {
     const o = ac.createOscillator(), g = ac.createGain(); if (waves[w]) o.setPeriodicWave(waves[w]); else o.type = w;
     o.frequency.setValueAtTime(f, t); if (f2) o.frequency.exponentialRampToValueAtTime(f2, t + len); if (wob) lfoGain.connect(o.detune);
-    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol, t + att); g.gain.exponentialRampToValueAtTime(.0008, t + len); o.connect(g); g.connect(bus); o.start(t); o.stop(t + len + .02);
+    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol, t + att); if (sus) g.gain.setValueAtTime(vol * .9, t + Math.max(att, len * sus)); g.gain.exponentialRampToValueAtTime(.0008, t + len); o.connect(g); g.connect(bus); o.start(t); o.stop(t + len + .02);
     o.onended = () => { try { lfoGain.disconnect(o.detune); } catch (e) { /* уже отключён */ } g.disconnect(); };
   }
   function noise(t, len, vol, { hp = 0, bus = out, rate = 1 } = {}) {
@@ -56,17 +57,21 @@ const Sound = (() => {
     if (hp) { const f = ac.createBiquadFilter(); f.type = 'highpass'; f.frequency.value = hp; s.connect(f); f.connect(g); } else s.connect(g); g.connect(bus); s.start(t, Math.random() * .5); s.stop(t + len);
   }
   function playStep(s, n, t) {
-    const len = s.bars.length, bar = Math.floor(n / 16) % len, pass = Math.floor(n / 16 / len), k = n % 16, st = 15 / s.bpm, c = s.chords[bar], b = musicBus, nn = c.notes;
+    const len = s.bars.length, bar = Math.floor(n / 16) % len, pass = Math.floor(n / 16 / len), k = n % 16, st = 15 / s.bpm, c = s.chords[bar], b = musicBus, nn = c.notes; if (s.lead && pass) return; const heavy = s.heavy && bar >= s.heavy, style = heavy ? 'power' : s.style, DR = heavy ? s.drums2 : s.drums;
     for (const e of s.bars[bar]) if (e.t === k && e.n && (!s.lead || e.auto)) {
       tone(pass % 2 ? 'p12' : 'p25', freq(e.n), t, Math.max(.12, e.l * st * .95), .15, { bus: b });
       if (e.l >= 2) tone('p12', freq(e.n), t + st * 1.5, e.l * st * .6, .035, { bus: b }); // эхо
       if (pass % 2) { let h = e.n - 3; while (!nn.some(q => (q - h) % 12 === 0)) h--; tone('p50', freq(h), t, e.l * st * .8, .05, { bus: b }); }
     }
     const bass = (m, l) => tone('triangle', freq(m), t, l * st, .34, { bus: b }), root = c.root - 12;
-    if (s.lead && pass) return; if (layer < 1) { /* только барабаны */ } else if (s.style === 'oom') { if (k % 8 === 0) bass(k ? root + 7 : root, 3); if (k % 8 === 4 || k % 8 === 6) for (const q of nn) tone('p50', freq(q + 12), t, .09, .03, { bus: b }); }
-    else if (s.style === 'drive') { if (k % 2 === 0) bass(k % 8 === 6 ? root + 12 : root, 1.7); if (layer > 1 && k % 4 === 2) for (const q of nn) tone('p25', freq(q + 12), t, .07, .028, { bus: b }); }
+    if (layer < 1) { /* только барабаны */ } else if (style === 'oom') { if (k % 8 === 0) bass(k ? root + 7 : root, 3); if (k % 8 === 4 || k % 8 === 6) for (const q of nn) tone('p50', freq(q + 12), t, .09, .03, { bus: b }); }
+    else if (style === 'drive') { if (k % 2 === 0) bass(k % 8 === 6 ? root + 12 : root, 1.7); if (layer > 1 && k % 4 === 2) for (const q of nn) tone('p25', freq(q + 12), t, .07, .028, { bus: b }); }
+    else if (style === 'power') { // X — открытый аккорд, x — приглушённый удар
+      if (k % 2 === 0) bass(root, 1.8); const g = s.gtr[k]; if (g !== '.') { let l = 1; while (k + l < 16 && s.gtr[k + l] === '.') l++; const L = g === 'X' ? l * st * .92 : st * .8; for (const q of [0, 7, 12]) tone('sawtooth', freq(c.root + q), t, L, .1, { bus: dist, sus: g === 'X' ? .75 : 0 }); }
+      if (s.organ && k === 0) for (const q of nn) tone('p50', freq(q + 12), t, st * 15, .022, { bus: b, att: .03, sus: .8 });
+    } else if (style === 'organ') { if (k % 8 === 0) bass(k ? root + 7 : root, 7); if (k === 0) for (const q of nn) { tone('triangle', freq(q + 12), t, st * 16, .09, { bus: b, att: .12, sus: .8 }); tone('p50', freq(q), t, st * 16, .02, { bus: b, att: .2, sus: .8 }); } if (k % 4 === 2) tone('p25', freq(nn[(k >> 2) % nn.length] + 24), t, .5, .025, { bus: b }); }
     else { if (k % 8 === 0) bass(root, 6); if (k % 2 === 0) tone('p25', freq(nn[[0, 1, 2, 1][(k >> 1) % 4] % nn.length] + 12 + (k >= 8 ? 12 : 0)), t, .2, .045, { bus: b }); }
-    const d = s.drums[bar % 4 === 3 ? s.drums.length - 1 : 0][k];
+    const d = DR[bar % 4 === (s.gtr ? 1 : 3) ? DR.length - 1 : 0][k]; // в гараже два такта вступления, поэтому сбивка сдвинута
     if (d === 'K') tone('triangle', 150, t, .13, .5, { f2: 42, bus: b, wob: false }); else if (d === 'S') { noise(t, .12, .2, { hp: 900, bus: b }); tone('triangle', 220, t, .07, .2, { f2: 110, bus: b, wob: false }); } else if (d === 'h') noise(t, .035, .07, { hp: 6000, bus: b });
   }
   // Часы игры. Пока звук идёт — это время аудио; если его нет (iOS, автоплей), тикаем сами и не даём времени прыгать.
@@ -102,9 +107,9 @@ const Sound = (() => {
   const safe = {}; for (const k in sfx) safe[k] = (...a) => { if (ac && ac.state === 'running') sfx[k](...a); };
   return {
     init, play, beat, sfx: safe, setDrunk(v) { if (v === drunk || !ac) return; drunk = v; lfoGain.gain.setTargetAtTime(v * 45, ac.currentTime, .3); filt.frequency.setTargetAtTime(v ? 2600 / v : 16000, ac.currentTime, .3); },
-    layer(n) { layer = n; },
-    // Нота игрока: kind 0 — друг, 1 — Никита (n — номер стрелки), 2 — мелодия песни (n — нота)
-    lead(n, kind, len = .4) { if (!ac || ac.state !== 'running') return; const t = ac.currentTime; if (kind < 2) { const q = curChord().notes; n = [q[0], q[1], q[2], q[0] + 12][n] + (kind ? 12 : 24); } len = Math.max(.16, len); tone(kind ? 'p25' : 'p50', freq(n), t, len, kind ? .2 : .13); if (kind) tone('sawtooth', freq(n), t, len * .5, .07); if (kind === 2) { tone('p12', freq(n - 12), t, len, .07); if (layer > 2) tone('p50', freq(n + 12), t, len * .8, .05); } },
+    layer(n) { layer = n; }, add(k, s) { SONGS[k] = s; prep(s); },
+    // Нота игрока: kind 0 — друг, 1 — Никита (n — номер стрелки), 2 — мелодия песни (n — нота), 3 — то же с перегрузом
+    lead(n, kind, len = .4) { if (!ac || ac.state !== 'running') return; const t = ac.currentTime; if (kind === 3) { len = Math.max(.18, len); tone('sawtooth', freq(n), t, len, .16, { bus: dist, sus: .7 }); tone('p25', freq(n), t, len, .15, { sus: .6 }); tone('p12', freq(n), t + .18, len, .04); return; } if (kind < 2) { const q = curChord().notes; n = [q[0], q[1], q[2], q[0] + 12][n] + (kind ? 12 : 24); } len = Math.max(.16, len); tone(kind ? 'p25' : 'p50', freq(n), t, len, kind ? .2 : .13); if (kind) tone('sawtooth', freq(n), t, len * .5, .07); if (kind === 2) { tone('p12', freq(n - 12), t, len, .07); if (layer > 2) tone('p50', freq(n + 12), t, len * .8, .05); } },
     get bpm() { return song ? song.bpm : 120; }, get name() { return song && song.name; }, get muted() { return muted; },
     mute() { muted = !muted; if (out) out.gain.value = muted ? 0 : 1.35; }, pause(p) { if (p === paused) return; if (p) clock(); else delta = last - performance.now() / 1000; paused = p; live = false; if (ac) (p ? ac.suspend() : ac.resume()).catch(() => {}); }, setFake(f) { fake = f; }, SONGS,
   };
