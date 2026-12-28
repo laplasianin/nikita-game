@@ -424,7 +424,22 @@ ENTER выбрать|ENTER select|ENTER elegir
 Гитары|Guitars|Guitarras
 Костюмы|Outfits|Trajes
 Сначала сыграй на бис на прошлой сцене|Play the encore on the previous stage first|Primero toca el bis en el escenario anterior
-На бис зовут, когда обе песни получили звезду|Earn a star on both songs to unlock the encore|Gana una estrella en ambas canciones para el bis
+На бис зовут, когда две песни получили звезду|Earn a star on two songs to unlock the encore|Gana una estrella en dos canciones para el bis
+Пьяный матрос|Drunken Sailor|Marinero borracho
+морская песня, панк-версия|sea shanty, punk version|canción marinera, versión punk
+Матросов будили рано утром. Никита в это время только ложится.|Sailors were woken early in the morning. That's when Nikita goes to bed.|A los marineros los despertaban temprano. A esa hora Nikita se acuesta.
+Виски в кувшине|Whiskey in the Jar|Whiskey en la jarra
+народная, её играли Metallica|traditional, also played by Metallica|tradicional, la tocó Metallica
+Ирландская история про разбойника. Проверяли три века: работает.|An Irish tale of a highwayman. Tested for centuries: it works.|Historia irlandesa de un bandido. Probada durante siglos: funciona.
+Дом восходящего солнца|House of the Rising Sun|La casa del sol naciente
+народная, её играли The Animals|traditional, also played by The Animals|tradicional, la tocó The Animals
+Никто не знает, кто её написал. Зато все знают, чем кончилось.|Nobody knows who wrote it. Everybody knows how it ended.|Nadie sabe quién la escribió. Todos saben cómo acabó.
+Зелёные рукава|Greensleeves|Mangas verdes
+английская, XVI век, метал-версия|English, 16th century, metal version|inglesa, siglo XVI, versión metal
+Песне четыреста лет с лишним. Дождалась наконец нормального усилителя.|Over four hundred years old. Finally got a decent amplifier.|Más de cuatrocientos años. Por fin un amplificador decente.
+Гроза|The Storm|La tormenta
+Вивальди, «Лето», метал-версия|Vivaldi, "Summer", metal version|Vivaldi, «Verano», versión metal
+В горах гроза. Вивальди предупреждал ещё триста лет назад.|A storm in the mountains. Vivaldi warned us three centuries ago.|Tormenta en la montaña. Vivaldi avisó hace tres siglos.
 Публика кричит: «БИС!»|The crowd: "ENCORE!"|El público: "¡OTRA!"
 Открыта сцена: |New stage: |Nuevo escenario: 
 Звёзды: |Stars: |Estrellas: 

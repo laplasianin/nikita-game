@@ -344,7 +344,7 @@ const Map_ = {
 };
 // --- Заставка ---
 // Номер выпуска: виден на заставке. Менять вместе с ?v= в index.html
-const VERSION = 'v9  27.12.2026';
+const VERSION = 'v10  27.12.2026';
 const Title = {
   woke: !!window.__manual, // браузер разрешает звук только после нажатия: первое будит музыку, второе уже выбирает пункт
   layout() { const row = this.items; let x = 240 - row.reduce((a, q) => a + tr(q).length * 8 + 20, -20) / 2; return row.map(q => { const o = { q, x, y: 124, w: tr(q).length * 8 }; x += o.w + 20; return o; }); },
