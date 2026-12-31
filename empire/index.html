@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>Никита 2: Пробковый сбор</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no,viewport-fit=cover">
+<style>
+html,body{margin:0;height:100%;background:#0c0a10;overflow:hidden;overscroll-behavior:none;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+body{display:grid;place-items:center}
+canvas{image-rendering:pixelated;display:block;grid-area:1/1;touch-action:none}
+#pad{display:none;position:fixed;inset:auto 0 0;justify-content:space-between;align-items:end;padding:0 max(8px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(8px,env(safe-area-inset-left));pointer-events:none}
+.touch #pad{display:flex}
+#stick{pointer-events:auto;touch-action:none;width:124px;height:124px;border-radius:50%;background:#fff4dc33;border:3px solid #fff4dc66;display:grid;place-items:center;box-sizing:border-box}
+#stick i{width:54px;height:54px;border-radius:50%;background:#fff4dccc}
+#btns{display:grid;grid-template-columns:58px 64px;gap:8px;align-items:end;justify-items:center}
+#pad button{pointer-events:auto;width:58px;height:58px;border:3px solid #0c0a10;border-radius:50%;background:#fff4dccc;color:#2a1c30;font:700 22px monospace;touch-action:none;padding:0}
+#pad .a{background:#e8417add;color:#fff;width:66px;height:66px}#pad .c{background:#a8e85ccc}#pad .s{width:44px;height:36px;border-radius:12px;font-size:15px}
+@media(orientation:portrait){.touch canvas{align-self:start;margin-top:12vh}}
+</style>
+</head>
+<body>
+<canvas id="game" aria-label="Игра «Никита 2: Пробковый сбор»"></canvas>
+<div id="pad"><div id="stick"><i></i></div><div id="btns"><button data-k="esc" class="s" aria-label="Пауза">II</button><button data-k="c" class="c" aria-label="Фляжка">C</button><button data-k="b" aria-label="Прыжок">↑</button><button data-k="a" class="a" aria-label="Удар">♪</button></div></div>
+<script src="../js/font.js?v=67"></script>
+<script src="js/i18n2.js?v=67"></script>
+<script src="../js/hero-sprites.js?v=67"></script>
+<script src="../js/art.js?v=67"></script>
+<script src="../js/art2.js?v=67"></script>
+<script src="../js/audio.js?v=67"></script>
+<script src="js/font2.js?v=67"></script>
+<script src="js/music2.js?v=67"></script>
+<script src="js/hero2-sprites.js?v=67"></script>
+<script src="js/art-hold.js?v=67"></script>
+<script src="js/art-moves.js?v=67"></script>
+<script src="js/art-friends.js?v=67"></script>
+<script src="js/art-ivan2.js?v=67"></script>
+<script src="js/art-kir2.js?v=67"></script>
+<script src="js/art-vadim.js?v=67"></script>
+<script src="js/art-vadim2.js?v=67"></script>
+<script src="js/art-ilia.js?v=67"></script>
+<script src="js/art-ilia2.js?v=67"></script>
+<script src="js/art-enemies.js?v=67"></script>
+<script src="js/art-machines.js?v=67"></script>
+<script src="js/art-bg.js?v=67"></script>
+<script src="js/art-bg-bar.js?v=67"></script>
+<script src="js/art-bg-murom.js?v=67"></script>
+<script src="js/art-bg-bcn.js?v=67"></script>
+<script src="js/core.js?v=67"></script>
+<script src="js/brawl.js?v=67"></script>
+<script src="js/enemies.js?v=67"></script>
+<script src="js/grab.js?v=67"></script>
+<script src="js/moves.js?v=67"></script>
+<script src="js/mini-core.js?v=67"></script>
+<script src="js/mini-demo.js?v=67"></script>
+<script src="js/mini-kit.js?v=67"></script>
+<script src="js/boss-vadim.js?v=67"></script>
+<script src="js/boss-gena.js?v=67"></script>
+<script src="js/boss-ilia.js?v=67"></script>
+<script src="js/boss-kir.js?v=67"></script>
+<script src="js/boss-ivan.js?v=67"></script>
+<script src="js/boss-bodryak.js?v=67"></script>
+<script src="js/boss-twin.js?v=67"></script>
+<script src="js/mini-fill.js?v=67"></script>
+<script src="js/mini-run-art.js?v=67"></script>
+<script src="js/mini-run-bossart.js?v=67"></script><script src="js/mini-run-boss.js?v=67"></script><script src="js/mini-run-league.js?v=67"></script>
+<script src="js/mini-run.js?v=67"></script>
+<script src="js/mini-night.js?v=67"></script>
+<script src="js/mini-turf.js?v=67"></script>
+<script src="js/mini-throw.js?v=67"></script>
+<script src="js/mini-fly.js?v=67"></script>
+<script src="js/mini-izba.js?v=67"></script>
+<script src="js/mini-beach.js?v=67"></script>
+<script src="js/mini-chase.js?v=67"></script>
+<script src="js/mini-gig.js?v=67"></script>
+<script src="js/ride.js?v=67"></script>
+<script src="js/ending.js?v=67"></script>
+<script src="js/assist.js?v=67"></script>
+<script src="js/allies.js?v=67"></script>
+<script src="js/skits.js?v=67"></script>
+<script src="js/stages.js?v=67"></script>
+<script src="js/stage-bar.js?v=67"></script>
+<script src="js/stage-murom.js?v=67"></script>
+<script src="js/stage-bcn.js?v=67"></script>
+<script src="js/meta.js?v=67"></script>
+<script src="js/art-nikbig.js?v=67"></script><script src="js/intro.js?v=67"></script>
+<script src="js/openings.js?v=67"></script>
+<script src="js/modes.js?v=67"></script>
+<script src="js/art-faces.js?v=67"></script>
+<script src="js/main.js?v=67"></script>
+</body>
+</html>
