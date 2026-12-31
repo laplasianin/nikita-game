@@ -643,9 +643,9 @@
   // Палец: тянем бригаду, а не прыгаем под палец
   function touch(x, y, id, ph) { if (S.st === 'menu') { if (ph === 'down') { const i = RunLeague.hitMenu(S.menu, x, y); if (i >= 0) { S.menu.sel = i; if (S.menu.t > 24) S.menu.tap = i; } } return; } if (S.st === 'board') { if (ph === 'down') hit.ok = 1; return; } if (ph === 'down') { S.drag = id; S.dragX = x; } else if (S.drag === id) { if (ph === 'move') { S.tx = clamp(S.tx + (x - S.dragX) * .78, -S.lim, S.lim); S.dragX = x; } else S.drag = null; } }
 
-  Mini2.run = { max: NLV, prize: 'Награда: рубли, 2★ подмога в бой, 3★ ещё и оружие', name: 'ДОСТАВКА ЛЮБОЙ ЦЕНОЙ', rules1: ['← → или палец: веди бригаду в ворота. Огонь идёт сам.', 'Бери оружие! А большое число часто стерегут.'], rules: ['← → или палец: веди бригаду в нужные ворота. Огонь идёт сам.', 'Стреляй по воротам, и число растёт. Но толпу тогда никто не держит!', 'Большое число часто стерегут. Оружие и темп тоже решают.'], music: 'm_run', bg: '#1c3a7a', over: null, start, step, draw, touch, S, foes, crew, power, track, foresee, gv, spawn: crowd, LV, TIER, WPN, reach, LOVE, metres, score, starN, BO, INF, nextSeg, puds, sync: syncCrew };
+  Mini2.run = { max: NLV, prize: 'Награда: рубли, 2★ подмога в бой, 3★ ещё и оружие', name: 'ДОСТАВКА ЛЮБОЙ ЦЕНОЙ', rules1: ['{l} {r} или палец: веди бригаду в ворота. Огонь идёт сам.', 'Бери оружие! А большое число часто стерегут.'], rules: ['{l} {r} или палец: веди бригаду в нужные ворота. Огонь идёт сам.', 'Стреляй по воротам, и число растёт. Но толпу тогда никто не держит!', 'Большое число часто стерегут. Оружие и темп тоже решают.'], music: 'm_run', bg: '#1c3a7a', over: null, start, step, draw, touch, S, foes, crew, power, track, foresee, gv, spawn: crowd, LV, TIER, WPN, reach, LOVE, metres, score, starN, BO, INF, nextSeg, puds, sync: syncCrew };
   addTR(`ДОСТАВКА ЛЮБОЙ ЦЕНОЙ|ANY-COST DELIVERY|ENTREGA SIN FRENO
-← → или палец: веди бригаду в нужные ворота. Огонь идёт сам.|← → or drag: steer the crew into the right gate. They fire on their own.|← → o el dedo: lleva la cuadrilla a la puerta buena. Disparan solos.
+{l} {r} или палец: веди бригаду в нужные ворота. Огонь идёт сам.|{l} {r} or drag: steer the crew into the right gate. They fire on their own.|{l} {r} o el dedo: lleva la cuadrilla a la puerta buena. Disparan solos.
 Стреляй по воротам, и число растёт. Но толпу тогда никто не держит!|Shoot a gate and its number grows. But then nobody holds back the crowd!|Dispara a la puerta y su número crece. ¡Pero nadie frena a la multitud!
 Большое число часто стерегут. Оружие и темп тоже решают.|Big numbers are often guarded. Weapons and fire rate matter too.|Los números grandes suelen tener guardia. Armas y cadencia también cuentan.
 ГОРОД|CITY|CIUDAD
@@ -774,5 +774,5 @@
 Груз цел. Разбежались только грузчики.|The cargo is fine. Only the crew ran off.|La carga está bien. Solo huyó la cuadrilla.`);
 })();
 
-addTR(`← → или палец: веди бригаду в ворота. Огонь идёт сам.|← → or drag: steer the crew through a gate. They fire on their own.|← → o el dedo: lleva la cuadrilla a una puerta. Disparan solos.
+addTR(`{l} {r} или палец: веди бригаду в ворота. Огонь идёт сам.|{l} {r} or drag: steer the crew through a gate. They fire on their own.|{l} {r} o el dedo: lleva la cuadrilla a una puerta. Disparan solos.
 Бери оружие! А большое число часто стерегут.|Grab weapons! Big numbers are often guarded.|¡Coge armas! Los números grandes suelen tener guardia.`);

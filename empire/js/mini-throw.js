@@ -5,7 +5,7 @@
 (() => {
   const OX = 92, OY = 196, G0 = .13, GY = 232, WX = [300, 368, 436], WY = 78, WW = 38, WH = 40, L1 = 122; // окна второго этажа и карниз под ними
   let S = null, K = null, art = null, seen = 0; const M = Mini2.throw = {
-    name: 'ЗАКИНЬ РЮКЗАК', rules: ['Оттяни, прицелься, отпусти. Уснул ловец? Кинь в стекло.', TOUCH ? 'Тяни рюкзак пальцем назад' : 'Стрелки: угол и сила. {a}: бросок', '5 попыток. Помешали — не в счёт'], prize: 'Чем меньше промахов, тем больше фляжек', bg: '#2a2450', music: Sound.SONGS.m_throw ? 'm_throw' : 'm_run',
+    name: 'ЗАКИНЬ РЮКЗАК', rules: ['Оттяни, прицелься, отпусти. Уснул ловец? Кинь в стекло.', TOUCH ? 'Тяни рюкзак пальцем назад' : '{move}: угол и сила. {a}: бросок', '5 попыток. Помешали — не в счёт'], prize: 'Чем меньше промахов, тем больше фляжек', bg: '#2a2450', music: Sound.SONGS.m_throw ? 'm_throw' : 'm_run',
     over: null, start, step, draw, touch, info: () => S, aimAt, get help() { return this.rules[1]; },
   };
   const vel = (a, p) => { const v = 4.2 + p * 4.6, q = a * Math.PI / 180; return [Math.cos(q) * v, -Math.sin(q) * v]; };
@@ -135,12 +135,12 @@
   function sign2() { drawBg.kit.sign(c, 'С РЮКЗАКАМИ НЕЛЬЗЯ', 332, 142, { bg: '#f4f4fa', fr: '#d8384a', c: '#a01828' }); }
   function hud() { if (['talk', 'clink', 'queue', 'hands'].includes(S.mode)) { if (S.mode === 'queue' && S.t > 60 && S.all & 32) text(c, hintKeys('{ok}: дальше'), 470, 256, '#fff4dc', { align: 'right', line: INK }); return; }
     for (let i = 0; i < 5; i++) { c.globalAlpha = i < 5 - S.miss ? 1 : .22; c.drawImage(BarArt.bag(0), 6 + i * 21, 4); c.globalAlpha = 1; if (i >= 5 - S.miss) text(c, '×', 14 + i * 21, 13, '#ff5a4a', { line: INK }); } for (let i = 0; i < 4; i++) text(c, '★', 8 + i * 11, 34, i < S.good + (S.ok ? 1 : 0) ? '#ffd84a' : '#5a4a78', { line: INK });
-    if (S.mode === 'aim') { text(c, 'СИЛА', 8, 246, '#fff4dc', { line: INK }); bar(46, 247, 70, 6, S.p, '#ff8a4a'); text(c, 'УГОЛ', 8, 257, '#fff4dc', { line: INK }); bar(46, 258, 70, 6, (S.a - 18) / 64, '#5ac8e8'); text(c, hintKeys(TOUCH ? 'Тяни назад и отпусти' : 'Стрелки: целься  {a}: бросок'), 474, 254, S.all & 16 ? '#ffd84a' : '#fff4dc', { align: 'right', line: INK }); const s = ['Кинь в открытое окно', 'Уснул! Кинь в стекло', 'Голуби! Подожди просвет', 'Окно правее. Мимо кота!'][S.round]; const w = tr(s).length * 8 + 14; c.fillStyle = INK; c.fillRect(124, 5, w, 17); c.fillStyle = '#fff4dc'; c.fillRect(125, 6, w - 2, 15); text(c, s, 131, 10, '#2a1c30'); } }
+    if (S.mode === 'aim') { text(c, 'СИЛА', 8, 246, '#fff4dc', { line: INK }); bar(46, 247, 70, 6, S.p, '#ff8a4a'); text(c, 'УГОЛ', 8, 257, '#fff4dc', { line: INK }); bar(46, 258, 70, 6, (S.a - 18) / 64, '#5ac8e8'); text(c, hintKeys(TOUCH ? 'Тяни назад и отпусти' : '{move}: целься  {a}: бросок'), 474, 254, S.all & 16 ? '#ffd84a' : '#fff4dc', { align: 'right', line: INK }); const s = ['Кинь в открытое окно', 'Уснул! Кинь в стекло', 'Голуби! Подожди просвет', 'Окно правее. Мимо кота!'][S.round]; const w = tr(s).length * 8 + 14; c.fillStyle = INK; c.fillRect(124, 5, w, 17); c.fillStyle = '#fff4dc'; c.fillRect(125, 6, w - 2, 15); text(c, s, 131, 10, '#2a1c30'); } }
   addTR(`ЗАКИНЬ РЮКЗАК|SNEAK THE BACKPACK IN|CUELA LA MOCHILA
 С РЮКЗАКАМИ НЕЛЬЗЯ|NO BACKPACKS|SIN MOCHILAS
 Оттяни, прицелься, отпусти. Уснул ловец? Кинь в стекло.|Pull, aim, let go. Catcher asleep? Hit the glass.|Tira, apunta y suelta. ¿Se ha dormido? Dale al cristal.
 Тяни рюкзак пальцем назад|Drag the backpack back|Arrastra la mochila hacia atrás
-Стрелки: угол и сила. {a}: бросок|Arrows: angle and power. {a}: throw|Flechas: ángulo y fuerza. {a}: lanzar
+{move}: угол и сила. {a}: бросок|{move}: angle and power. {a}: throw|{move}: ángulo y fuerza. {a}: lanzar
 5 попыток. Помешали — не в счёт|5 misses allowed. Interference is free|5 fallos como máximo. Si estorban, no cuenta
 Чем меньше промахов, тем больше фляжек|Fewer misses, more flasks|Menos fallos, más petacas
 Что в рюкзаке?|What's in the backpack?|¿Qué lleva en la mochila?
@@ -173,7 +173,7 @@
 ТУК!|BONK!|¡TOC!
 СИЛА|POW|FZA
 УГОЛ|ANG|ÁNG
-Стрелки: целься  {a}: бросок|Arrows: aim  {a}: throw|Flechas: apunta  {a}: lanza
+{move}: целься  {a}: бросок|{move}: aim  {a}: throw|{move}: apunta  {a}: lanza
 Тяни назад и отпусти|Pull back and let go|Tira atrás y suelta
 Кинь в открытое окно|Throw it in the open window|Lánzala a la ventana abierta
 Уснул! Кинь в стекло|Asleep! Hit the glass|¡Dormido! Dale al cristal

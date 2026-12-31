@@ -22,7 +22,7 @@ function release(k, n = 0) { pads[n].held[k] = 0; }
 function releaseAll() { for (const p of pads) for (const k in p.held) p.held[k] = 0; }
 // Вдвоём стрелки и J K L у второго игрока только там, где он сам бегает; в меню, картах и одиночных мини-играх они общие
 const duo = () => coop && !paused && !talk.length && (typeof Brawl !== 'undefined' && scene === Brawl || typeof MiniScene !== 'undefined' && scene === MiniScene && MiniScene.mid === 'run' && MiniScene.st === 'play'), downAt = {};
-const route = e => duo() && KEY2[e.code] ? [KEY2[e.code], 1] : KEY1[e.code] ? [KEY1[e.code], 0] : null;
+const route = e => Keys.route(e.code, duo()); // назначенные игроком клавиши: keys.js
 addEventListener('keydown', e => { if (e.ctrlKey || e.metaKey || e.altKey) return; const q = route(e); if (scene && scene.key && !talk.length && !paused && scene.key(e.code, e.repeat)) { e.preventDefault(); return Sound.init(); } if (!q) return; e.preventDefault(); if (!e.repeat) { downAt[e.code] = q; press(...q); } });
 addEventListener('keyup', e => { if (/^Meta/.test(e.code)) { releaseAll(); return; } const q = downAt[e.code] || route(e); delete downAt[e.code]; if (q) release(...q); }); // отпускаем ту же кнопку того же игрока, что нажимали
 addEventListener('blur', () => { releaseAll(); if (scene && scene.pausable && !paused && !fadeTo && !talk.length) setPause(true); });
@@ -40,14 +40,14 @@ if (TOUCH) document.body.classList.add('touch');
 }
 for (const b of document.querySelectorAll('[data-k]')) { const k = b.dataset.k; b.addEventListener('pointerdown', e => { e.preventDefault(); try { b.setPointerCapture(e.pointerId); } catch (x) { /* синтетическое событие */ } press(k); }); for (const n of ['pointerup', 'pointercancel', 'lostpointercapture']) b.addEventListener(n, () => release(k)); }
 const at = e => { const b = cv.getBoundingClientRect(); return [(e.clientX - b.left) / b.width * VW, (e.clientY - b.top) / b.height * VH]; };
-cv.addEventListener('pointerdown', e => { Sound.init(); if (!scene || fadeTo) return; const [x, y] = at(e); if (paused) return Pause.tap(x, y); if (talk.length) { hit.ok = 1; return; } if (scene.touch) { try { cv.setPointerCapture(e.pointerId); } catch (x2) { /* синтетическое событие */ } if (scene.touch(x, y, e.pointerId, 'down')) return; } if (scene.tap) scene.tap(x, y); else hit.ok = 1; });
+cv.addEventListener('pointerdown', e => { Sound.init(); if (!scene || fadeTo) return; const [x, y] = at(e); if (Keys.on) return Keys.tap(x, y); if (paused) return Pause.tap(x, y); if (talk.length) { hit.ok = 1; return; } if (scene.touch) { try { cv.setPointerCapture(e.pointerId); } catch (x2) { /* синтетическое событие */ } if (scene.touch(x, y, e.pointerId, 'down')) return; } if (scene.tap) scene.tap(x, y); else hit.ok = 1; });
 cv.addEventListener('pointermove', e => { if (scene && scene.touch && !paused && !talk.length) { const [x, y] = at(e); scene.touch(x, y, e.pointerId, 'move'); } });
 for (const n of ['pointerup', 'pointercancel']) cv.addEventListener(n, e => { if (scene && scene.touch) { const [x, y] = at(e); scene.touch(x, y, e.pointerId, 'up'); } });
 const padWas = [{}, {}];
 function gamepads() { const g = navigator.getGamepads ? [...navigator.getGamepads()].filter(Boolean) : []; g.slice(0, 2).forEach((q, i) => { const n = coop ? (g.length > 1 ? i : 1) : 0; if (!coop && i) return; const b = j => q.buttons[j] && q.buttons[j].pressed, m = { l: b(14) || q.axes[0] < -.4, r: b(15) || q.axes[0] > .4, u: b(12) || q.axes[1] < -.4, d: b(13) || q.axes[1] > .4, a: b(2) || b(1), b: b(0), c: b(3), ok: b(8), esc: b(9) }; for (const k in m) { const to = k === 'esc' || k === 'ok' ? 0 : n; if (m[k] && !padWas[i][k]) press(k, to); if (!m[k] && padWas[i][k]) release(k, to); padWas[i][k] = m[k]; } }); }
 const anyOk = () => hit.ok || hit.a || hit.b;
-const keyName = k => TOUCH ? { a: '[♪]', b: '[↑]', c: '[C]', ok: tr('ТАП'), esc: '[II]' }[k] : { a: 'X', b: tr('ПРОБЕЛ'), c: 'C', ok: 'ENTER', esc: 'ESC' }[k];
-const hintKeys = s => tr(s).replace(/\{(\w+)\}/g, (m, k) => keyName(k)); // «{a} бить, {b} прыгать»
+const keyName = (k, n = 0) => TOUCH ? { a: '[♪]', b: '[↑]', c: '[C]', ok: tr('ТАП'), esc: '[II]', l: '←', r: '→', u: '↑', d: '↓', move: tr('Стрелки'), moves: tr('Стрелки') }[k] : k === 'ok' ? 'ENTER' : k === 'esc' ? 'ESC' : Keys.name(k, n); // n — игрок: вдвоём клавиши у каждого свои
+const hintKeys = s => tr(s).replace(/\{(\w+)\}/g, (m, k) => keyName(k)); // «{a} бить, {b} прыгать, {move}: ходить, {l} {r} {u} {d}»
 
 // --- Сохранение. Любая порча данных даёт чистый старт, а не падение ---
 const SAVE = 'nikita-empire-2';
@@ -100,11 +100,11 @@ function drawShade(k = .55) { c.fillStyle = `rgba(12,10,16,${k})`; c.fillRect(0,
 
 // --- Пауза ---
 const Pause = {
-  items() { return ['Продолжить', ...(scene.restart ? ['Начать заново'] : []), ...(scene.quit ? ['На карту'] : []), Sound.muted ? 'Звук: выкл' : 'Звук: вкл', 'Язык: ' + LANG_N[lang]]; },
+  items() { return ['Продолжить', ...(scene.restart ? ['Начать заново'] : []), ...(scene.quit ? ['На карту'] : []), ...(TOUCH ? [] : ['Управление']), Sound.muted ? 'Звук: выкл' : 'Звук: вкл', 'Язык: ' + LANG_N[lang]]; },
   update() { const it = this.items(); if (hit.u) { paused.sel = (paused.sel + it.length - 1) % it.length; Sound.sfx.menu(); } if (hit.d) { paused.sel = (paused.sel + 1) % it.length; Sound.sfx.menu(); } if (hit.esc) return setPause(false); if (anyOk()) this.go(it[paused.sel]); },
-  go(s) { if (s === 'Продолжить') setPause(false); else if (s === 'Начать заново') { setPause(false); scene.restart(); } else if (s === 'На карту') { setPause(false); scene.quit(); } else if (s.startsWith('Звук')) Sound.mute(); else nextLang(); },
+  go(s) { if (s === 'Продолжить') setPause(false); else if (s === 'Начать заново') { setPause(false); scene.restart(); } else if (s === 'На карту') { setPause(false); scene.quit(); } else if (s === 'Управление') Keys.open(); else if (s.startsWith('Звук')) Sound.mute(); else nextLang(); },
   tap(x, y) { const it = this.items(), i = Math.floor((y - 104) / 18); if (x > 130 && x < 350 && it[i]) { paused.sel = i; this.go(it[i]); } },
-  draw() { drawShade(.6); const it = this.items(); panel(130, 74, 220, 46 + it.length * 18); text(c, 'ПАУЗА', 240, 84, '#d0386a', { align: 'center' }); it.forEach((s, i) => { if (i === paused.sel) { c.fillStyle = '#ffd84a'; c.fillRect(138, 104 + i * 18, 204, 14); } text(c, s, 240, 107 + i * 18, '#2a1c30', { align: 'center' }); }); if (scene.help) wrap(hintKeys(scene.help), 56).forEach((l, i) => text(c, l, 240, 240 + i * 11, '#fff4dc', { align: 'center', shadow: INK })); },
+  draw() { drawShade(.6); const it = this.items(); panel(130, 74, 220, 46 + it.length * 18); text(c, 'ПАУЗА', 240, 84, '#d0386a', { align: 'center' }); it.forEach((s, i) => { if (i === paused.sel) { c.fillStyle = '#ffd84a'; c.fillRect(138, 104 + i * 18, 204, 14); } text(c, s, 240, 107 + i * 18, '#2a1c30', { align: 'center' }); }); if (scene.help) wrap(hintKeys(scene.help), 56).forEach((l, i, q) => text(c, l, 240, Math.min(240, 270 - q.length * 10) + i * (q.length > 3 ? 10 : 11), '#fff4dc', { align: 'center', shadow: INK })); },
 };
 function setPause(on) { paused = on ? { sel: 0 } : null; Sound.pause(!!on); for (const k in hit) hit[k] = 0; }
 
@@ -114,11 +114,11 @@ addEventListener('resize', fit); fit();
 function tick() {
   frame++; gamepads(); if (hit.m) Sound.mute();
   if (fadeTo) { fade += 1 / 12; if (fade >= 1) { const f = fadeTo; fadeTo = null; f(); } }
-  else { fade = Math.max(0, fade - 1 / 12); if (paused) Pause.update(); else if (talk.length) stepTalk(); else if (hit.esc && scene.pausable) setPause(true); else scene.update(); }
+  else { fade = Math.max(0, fade - 1 / 12); if (Keys.on) Keys.update(); else if (paused) Pause.update(); else if (talk.length) stepTalk(); else if (hit.esc && scene.pausable) setPause(true); else scene.update(); }
   for (const p of pads) for (const k in p.hit) p.hit[k] = 0;
 }
 function render() {
-  c.setTransform(2, 0, 0, 2, 0, 0); c.globalAlpha = 1; c.imageSmoothingEnabled = false; scene.draw(); c.setTransform(2, 0, 0, 2, 0, 0); c.globalAlpha = 1; if (talk.length) drawTalk(); if (paused) Pause.draw(); sc.drawImage(buf, 0, 0);
+  c.setTransform(2, 0, 0, 2, 0, 0); c.globalAlpha = 1; c.imageSmoothingEnabled = false; scene.draw(); c.setTransform(2, 0, 0, 2, 0, 0); c.globalAlpha = 1; if (talk.length) drawTalk(); if (paused) Pause.draw(); if (Keys.on) Keys.draw(); sc.drawImage(buf, 0, 0);
   if (fade > 0) { sc.fillStyle = INK; for (let y = 0; y < 17; y++) for (let x = 0; x < 30; x++) { const k = clamp(fade * 2 - (x + y) / 46, 0, 1), q = Math.round(32 * k); if (q) sc.fillRect(x * 32 + 16 - q / 2, y * 32 + 16 - q / 2, q, q); } }
 }
 let lastT = 0, acc = 0, slowN = 0;

@@ -216,12 +216,12 @@ const BeachLogic = (() => {
   }
 
   Mini2.beach = { prize: 'Награда: рубли, от 2★ фляжки в бой', name: 'ЗАЙМИ ЛЕЖАК', get music() { return Sound.SONGS.m_beach ? 'm_beach' : 'm_turf'; }, bg: '#c86a4a', over: null, dbg: null,
-    rules: ['Кидай полотенце. Чьих лежаков больше, того и пляж. 6 ходов. Лежак в тени идёт за два!', TOUCH ? 'Тап по лежаку: одно действие за ход.' : 'Стрелки: лежак. {a}: действие. Одно за ход.'], start, step, draw, touch, act: i => doAct(i) };
+    rules: ['Кидай полотенце. Чьих лежаков больше, того и пляж. 6 ходов. Лежак в тени идёт за два!', TOUCH ? 'Тап по лежаку: одно действие за ход.' : '{move}: лежак. {a}: действие. Одно за ход.'], start, step, draw, touch, act: i => doAct(i) };
 })();
 addTR(`ЗАЙМИ ЛЕЖАК|GRAB A LOUNGER|PILLA TUMBONA
 Награда: рубли, от 2★ фляжки в бой|Reward: roubles, from 2★ flasks too|Premio: rublos, con 2★ también petacas
 Кидай полотенце. Чьих лежаков больше, того и пляж. 6 ходов. Лежак в тени идёт за два!|Throw your towel. Most loungers wins the beach. 6 turns. One in the shade counts as two!|Lanza la toalla. Quien tenga más tumbonas gana la playa. 6 turnos. ¡A la sombra valen doble!
-Стрелки: лежак. {a}: действие. Одно за ход.|Arrows: lounger. {a}: act. One a turn.|Flechas: tumbona. {a}: actuar. Una por turno.
+{move}: лежак. {a}: действие. Одно за ход.|{move}: lounger. {a}: act. One a turn.|{move}: tumbona. {a}: actuar. Una por turno.
 Тап по лежаку: одно действие за ход.|Tap a lounger: one action per turn.|Toca una tumbona: una acción por turno.
 Тут занято. С прошлого лета.|It's taken. Since last summer.|Está ocupado. Desde el verano pasado.
 Так вас же тут не было!|But you weren't even here!|¡Pero si no estabais!

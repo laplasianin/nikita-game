@@ -103,7 +103,7 @@
   // Код-ревью: третий одинаковый сильный удар подряд списан наполовину, зато смена приёма после замечания бьёт в полтора раза
   function review(h, e) {
     const m = h.src.mv; if (m === K.fin) K.finN++; else { if (K.finN >= 3) { h.dmg *= 1.5; txtFx('СВОЙ КОД!', e.x, 112, e.z, '#8affb0', 60); Sound.sfx.strum(true, 7); K.hint = null; } K.fin = m; K.finN = 1; }
-    if (K.finN < 3) return; h.dmg *= .5; txtFx('КОПИПАСТА!', e.x, 112, e.z, '#ff7a5a', 60); Sound.sfx.bad(); if (K.finN === 3) say2('Копипаста! Не считаю!', 90); if (!K.copy || K.finN % 3 === 0) hint('Меняй удар: {a} вместе с ↑ или ↓', 260); K.copy = 1;
+    if (K.finN < 3) return; h.dmg *= .5; txtFx('КОПИПАСТА!', e.x, 112, e.z, '#ff7a5a', 60); Sound.sfx.bad(); if (K.finN === 3) say2('Копипаста! Не считаю!', 90); if (!K.copy || K.finN % 3 === 0) hint('Меняй удар: {a} вместе с {u} или {d}', 260); K.copy = 1;
   }
   function breakCode() { const e = K.e; banner('НЕ СОХРАНИЛОСЬ!', 70, '#ffd84a'); say2('Я же не нажал «сохранить»!'); for (let i = 0; i < 9; i++) fx(pick(GL.split('')), e.x + ri(-20, 20), 20 + ri(0, 40), e.z + 1, 34, { txt: '#8affb0', vx: (i - 4) * .7, vy: 1.2 }); shake(5); stun([130, 105, 90][D()], 1.4); }
   function crash() { const e = K.e; shake(10); hitstop(8); slowmo(20); flash('#ffffff', 5); Sound.sfx.slam(); Sound.sfx.clank(); banner('В СТОЙКУ!', 60, '#ffd84a'); say2(pick(['Турник... подвинули...', 'Вас двое? Засчитаю... обоих...', 'Этот подход не считаем!']), 140); K.bumps++; K.hung = 1; K.hint = null; stun([220, 180, 150][D()], 1.7, 'crash'); }
@@ -454,7 +454,7 @@ addTR(`КИРЮШКА|KIRYUSHKA|KIRYUSHKA
 УДАЛЕНО!|DELETED!|¡BORRADO!
 КОПИПАСТА!|COPY-PASTE!|¡COPIA Y PEGA!
 СВОЙ КОД!|ORIGINAL CODE!|¡CÓDIGO PROPIO!
-Меняй удар: {a} вместе с ↑ или ↓|Mix it up: {a} together with ↑ or ↓|Cambia de golpe: {a} con ↑ o ↓
+Меняй удар: {a} вместе с {u} или {d}|Mix it up: {a} together with {u} or {d}|Cambia de golpe: {a} con {u} o {d}
 Это была лучшая часть!|That was the best part!|¡Era la mejor parte!
 Норма выросла. Я кормил!|The quota grew. I fed it!|La cuota creció. ¡La alimenté!
 Клавиатура остыла!|Your keyboard went cold!|¡Se te enfrió el teclado!

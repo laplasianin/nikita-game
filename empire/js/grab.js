@@ -130,7 +130,7 @@ const Grab = (() => {
   }
   // Подсказка-клавиши над шатающимся: в уроке и до третьего броска
   function over() {
-    const q = lane(); if (!q || q.h.st === 'mv' && q.h.mv === 'toss' || !W.les && thrown() >= 3) return; const e = q.from.hold || q.h.hold; if (!e || e.boss) return; const L = W.les, big = L ? 2 : 1, s = keyName('a'), up = L && L.poke > 0 ? 3 : Math.round(Math.sin(W.t * .12) * 2), w1 = s.length * 8 * big + 8, h1 = 8 * big + 7, w = w1 + 14 * big + 8 * big + 10, x = clamp(Math.round(e.x - W.cam - w / 2), 4, VW - w - 4), y = Math.round(Math.max(72, FLOOR + e.z - e.ht - 26 - h1 + (q.h.hold ? -10 : 0) - up));
+    const q = lane(); if (!q || q.h.st === 'mv' && q.h.mv === 'toss' || !W.les && thrown() >= 3) return; const e = q.from.hold || q.h.hold; if (!e || e.boss) return; const L = W.les, big = L ? 2 : 1, s = keyName('a', q.h.n), up = L && L.poke > 0 ? 3 : Math.round(Math.sin(W.t * .12) * 2), w1 = s.length * 8 * big + 8, h1 = 8 * big + 7, w = w1 + 14 * big + 8 * big + 10, x = clamp(Math.round(e.x - W.cam - w / 2), 4, VW - w - 4), y = Math.round(Math.max(72, FLOOR + e.z - e.ht - 26 - h1 + (q.h.hold ? -10 : 0) - up));
     const cap = (X, W1, t) => { c.fillStyle = INK; c.fillRect(X - 1, y - 1, W1 + 2, h1 + 4); c.fillStyle = '#c8b48a'; c.fillRect(X, y, W1, h1 + 2); c.fillStyle = '#fff4dc'; c.fillRect(X, y, W1, h1 - 1); text(c, t, X + W1 / 2, y + 3, '#2a1c30', { align: 'center', scale: big }); }, ar = q.dir > 0 ? '→' : '←';
     cap(x, w1, s); text(c, '+', x + w1 + 7 * big, y + 3, '#fff4dc', { align: 'center', scale: big, line: INK }); cap(x + w1 + 14 * big, 8 * big + 8, ar);
   }

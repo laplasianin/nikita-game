@@ -380,10 +380,10 @@
   }
   // Палец по картинке тоже прыгает: стик слева ведёт, правая рука свободна
   const touch = (x, y, id, ph) => { if (ph === 'down') { hit.b = 1; held.b = 1; } else if (ph === 'up') held.b = 0; };
-  Mini2.izba = { name: 'СОРОК ЭТАЖЕЙ', prize: 'Награда: рубли и фляжки в следующий бой', rules1: ['← → беги, {b} прыгай.', 'Илья Муромец живёт на сороковом этаже.'], rules: ['← → беги, {b} прыгай.', 'Упал: друзья поймают и подбросят.'], get music() { return Sound.SONGS.m_izba ? 'm_izba' : 'm_run'; }, bg: '#5a3426', over: null, start, step, draw, touch, seek, words: [...[...SCN, ...SCN2].flatMap(q => q[3]), ...SIGN.map(q => q[2]), ...Object.values(NIK), ...FLY, ...CATCH.map(q => q[1]), ...NOTE.slice(1)], fits: [...[...SCN, ...SCN2].flatMap(q => q[3].map(l => [l, q[2] === 'stove' ? 18 : 22, 4])), ...SIGN.map(q => [q[2], q[3] || 16, q[3] ? 2 : 4])], get g() { return g; }, FH, TOP, get cam() { return cam; }, set cam(v) { cam = v; } };
+  Mini2.izba = { name: 'СОРОК ЭТАЖЕЙ', prize: 'Награда: рубли и фляжки в следующий бой', rules1: ['{l} {r} беги, {b} прыгай.', 'Илья Муромец живёт на сороковом этаже.'], rules: ['{l} {r} беги, {b} прыгай.', 'Упал: друзья поймают и подбросят.'], get music() { return Sound.SONGS.m_izba ? 'm_izba' : 'm_run'; }, bg: '#5a3426', over: null, start, step, draw, touch, seek, words: [...[...SCN, ...SCN2].flatMap(q => q[3]), ...SIGN.map(q => q[2]), ...Object.values(NIK), ...FLY, ...CATCH.map(q => q[1]), ...NOTE.slice(1)], fits: [...[...SCN, ...SCN2].flatMap(q => q[3].map(l => [l, q[2] === 'stove' ? 18 : 22, 4])), ...SIGN.map(q => [q[2], q[3] || 16, q[3] ? 2 : 4])], get g() { return g; }, FH, TOP, get cam() { return cam; }, set cam(v) { cam = v; } };
 })();
 addTR(`СОРОК ЭТАЖЕЙ|FORTY FLOORS|CUARENTA PISOS
-← → беги, {b} прыгай.|← → run, {b} jump.|← → corre, {b} salta.
+{l} {r} беги, {b} прыгай.|{l} {r} run, {b} jump.|{l} {r} corre, {b} salta.
 Илья Муромец живёт на сороковом этаже.|Ilya Muromets lives on the fortieth floor.|Iliá Múromets vive en el piso cuarenta.
 Упал: друзья поймают и подбросят.|If you fall, friends catch you and toss you back.|Si caes, tus amigos te atrapan y te lanzan.
 ГОРЯЧЕЙ ВОДЫ НЕ БУДЕТ. И НЕ БЫЛО.|NO HOT WATER. THERE NEVER WAS.|NO HABRÁ AGUA CALIENTE. NI HUBO.

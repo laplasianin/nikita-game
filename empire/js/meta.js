@@ -35,9 +35,9 @@ const beep = () => Sound.sfx.menu();
 // --- Заставка ---
 const Title2 = {
   id: 'title', music: 'e_title', enter() { this.t = 0; this.sel = 0; this.ask = 0; if (coop) setCoop(false); this.two = this.two || false; },
-  items() { if (this.ask) return [['no', 'Не надо'], ['wipe', 'Да, начать с нуля']]; const has = save2.at; return [...(has ? [['go', 'Продолжить']] : []), ['new', has ? 'Новая игра' : 'Играть'], ['diff', 'Сложность: ' + DIFFN[save2.diff]], ['two', this.two ? 'Игроков: двое' : 'Игроков: один'], ...(save2.ch > 2 || save2.end ? [['modes', 'Режимы']] : []), ['lang', 'Язык: ' + LANG_N[lang]], ['first', 'Первая игра']]; },
+  items() { if (this.ask) return [['no', 'Не надо'], ['wipe', 'Да, начать с нуля']]; const has = save2.at; return [...(has ? [['go', 'Продолжить']] : []), ['new', has ? 'Новая игра' : 'Играть'], ['diff', 'Сложность: ' + DIFFN[save2.diff]], ['two', this.two ? 'Игроков: двое' : 'Игроков: один'], ...(save2.ch > 2 || save2.end ? [['modes', 'Режимы']] : []), ['lang', 'Язык: ' + LANG_N[lang]], ...(TOUCH ? [] : [['keys', 'Управление']]), ['first', 'Первая игра']]; },
   start() { if (this.two) setCoop(true); if (!save2.at) { save2.at = 'garage'; store(); goto(Intro2); } else if (save2.at === 'finale') finale(); else goto(City); },
-  act(k) { Sound.sfx.select ? Sound.sfx.select() : beep(); if (k === 'go') this.start(); else if (k === 'new') { if (save2.at) { this.ask = 1; this.sel = 0; } else this.start(); } else if (k === 'no') { this.ask = 0; this.sel = 0; } else if (k === 'wipe') { const o = save2; save2 = fresh(); save2.diff = o.diff; save2.end = o.end; save2.stat = { modes: (o.stat || {}).modes }; this.ask = 0; this.start(); } else if (k === 'diff') { save2.diff = (save2.diff + 1) % 3; store(); } else if (k === 'two') this.two = !this.two; else if (k === 'modes') { setCoop(!!this.two); goto(Modes); } else if (k === 'lang') nextLang(); else if (k === 'first') location.href = '../index.html'; },
+  act(k) { Sound.sfx.select ? Sound.sfx.select() : beep(); if (k === 'go') this.start(); else if (k === 'new') { if (save2.at) { this.ask = 1; this.sel = 0; } else this.start(); } else if (k === 'no') { this.ask = 0; this.sel = 0; } else if (k === 'wipe') { const o = save2; save2 = fresh(); save2.diff = o.diff; save2.end = o.end; save2.stat = { modes: (o.stat || {}).modes }; this.ask = 0; this.start(); } else if (k === 'diff') { save2.diff = (save2.diff + 1) % 3; store(); } else if (k === 'two') this.two = !this.two; else if (k === 'modes') { setCoop(!!this.two); goto(Modes); } else if (k === 'lang') nextLang(); else if (k === 'keys') Keys.open(); else if (k === 'first') location.href = '../index.html'; },
   // Браузер не даёт звука до первого нажатия, поэтому первое нажатие будит заставку: музыка и меню появляются вместе
   woke: false, wake() { if (this.woke) return; this.woke = true; for (const k in hit) hit[k] = 0; Sound.init(); Sound.play('e_title', true); },
   update() { this.t++; if (!this.woke) { if (anyOk() || hit.l || hit.r || hit.u || hit.d || hit.c) this.wake(); return; } const it = this.items(); if (hit.u) { this.sel = (this.sel + it.length - 1) % it.length; beep(); } if (hit.d) { this.sel = (this.sel + 1) % it.length; beep(); } if (hit.ok || hit.a || hit.b) { Sound.play('e_title'); this.act(it[this.sel][0]); } },
@@ -46,8 +46,8 @@ const Title2 = {
   draw() { const t = this.t; drawBg('roof', 720 + Math.sin(t / 400) * 20, t); c.fillStyle = 'rgba(20,10,30,.25)'; c.fillRect(0, 0, VW, VH);
     const bob = Math.round(Math.sin(t / 30) * 2), T = tr('НИКИТА 2'), sc2 = 5; text(c, T, 243, 23 + bob, '#7a1a3a', { align: 'center', scale: sc2 }); text(c, T, 240, 20 + bob, '#ffd84a', { align: 'center', scale: sc2, line: INK }); const S2 = tr('ПРОБКОВЫЙ СБОР'); text(c, S2, 240, 70 + bob, '#ff7ac0', { align: 'center', scale: 2, line: INK }); 
     const cx = 120, cy = 244; if (friendSheet('kir')) { drawFriend('kir', (t >> 4) & 1, cx - 84, cy - 14, 1); drawFriend('ivan', t % 400 < 200 ? 0 : 2, cx + 48, cy - 26, -1); drawFriend('vadim', t % 300 < 220 ? 0 : 2, cx - 32, cy - 26, 1); drawFriend('ilia', t % 340 < 120 ? 2 : (t >> 5) & 1, cx + 106, cy - 14, -1); } const st = t % 360; c.save(); c.translate(cx + 4, cy + 8); c.scale(1.7, 1.7); drawHeroFrame(st < 60 ? 3 : st < 200 ? (t % 120 < 8 ? 1 : 0) : 12 + ((t >> 4) & 3), 0, 0, 1); c.restore(); for (let i = 0; i < 2; i++) c.drawImage(ART.sloth[((t >> 4) + i) & 1], 58 + i * 106, 218);
-    if (!this.woke) { if (t % 60 < 42) text(c, TOUCH ? 'Коснись экрана' : 'Нажми любую клавишу', 360, 158, '#ffffff', { align: 'center', scale: 1.5, line: INK }); text(c, 'Драка с перерывом на жалобы', 12, 259, '#fff4dc', { shadow: INK }); text(c, 'v3.20', 470, 259, '#fff4dc', { align: 'right', shadow: INK }); return; }
-    const it = this.items(), y0 = this.y0(); panel(262, y0 - 10, 206, it.length * 15 + 16); if (this.ask) text(c, 'Стереть прогресс?', 365, y0 - 26, '#ffd84a', { align: 'center', shadow: INK }); it.forEach(([, s], i) => { if (i === this.sel) { c.fillStyle = '#ffd84a'; c.fillRect(268, y0 - 3 + i * 15, 194, 13); } text(c, s, 365, y0 + i * 15, '#2a1c30', { align: 'center' }); }); if (this.two) text(c, '1: WASD + F G H   2: ←→ + J K L'.replace('←→', tr('стрелки')), 240, 259, '#fff4dc', { align: 'center', shadow: INK }); else text(c, 'Драка с перерывом на жалобы', 12, 259, '#fff4dc', { shadow: INK }), text(c, 'v3.20', 470, 259, '#fff4dc', { align: 'right', shadow: INK }); },
+    if (!this.woke) { if (t % 60 < 42) text(c, TOUCH ? 'Коснись экрана' : 'Нажми любую клавишу', 360, 158, '#ffffff', { align: 'center', scale: 1.5, line: INK }); text(c, 'Драка с перерывом на жалобы', 12, 259, '#fff4dc', { shadow: INK }); text(c, 'v3.25', 470, 259, '#fff4dc', { align: 'right', shadow: INK }); return; }
+    const it = this.items(), y0 = this.y0(); panel(262, y0 - 10, 206, it.length * 15 + 16); if (this.ask) text(c, 'Стереть прогресс?', 365, y0 - 26, '#ffd84a', { align: 'center', shadow: INK }); it.forEach(([, s], i) => { if (i === this.sel) { c.fillStyle = '#ffd84a'; c.fillRect(268, y0 - 3 + i * 15, 194, 13); } text(c, s, 365, y0 + i * 15, '#2a1c30', { align: 'center' }); }); const own2 = this.two && Keys.duoLine(), one2 = own2 && own2.join('   '); if (own2 && one2.length > 58) own2.forEach((s, i) => text(c, s, 6, 248 + i * 11, '#fff4dc', { shadow: INK })); else if (this.two) text(c, one2 || '1: WASD + F G H   2: ←→ + J K L'.replace('←→', tr('стрелки')), 240, 259, '#fff4dc', { align: 'center', shadow: INK }); else text(c, 'Драка с перерывом на жалобы', 12, 259, '#fff4dc', { shadow: INK }), text(c, 'v3.25', 470, 259, '#fff4dc', { align: 'right', shadow: INK }); },
 };
 const DIFFN = ['Трезвый', 'Навеселе', 'В дрова'];
 // Завязка: три живые картинки
@@ -94,47 +94,7 @@ const SLOTH = {
   tower: L('Сорок один этаж. Я внизу полежу.|Forty-one floors. I\'ll lie down here.|Cuarenta y un pisos. Me tumbo abajo.'),
   twin: L('Он как вы. Только застёгнут.|He\'s like you. But buttoned up.|Es como usted. Pero abrochado.'),
 };
-const City = {
-  id: 'city', pausable: true, help: 'Иди по дорожке до босса. Проиграл мини-игру? Не беда, путь открыт.', music: 'e_map', quit() { goto(Title2); },
-  enter(ch, node) {
-    save2.ch = chNow(save2); this.t = 0; this.ch = clamp(ch || save2.ch, 1, Math.min(CH_N, save2.ch)); const C = C_(this.ch), n = C.nodes.findIndex(q => !save2.done[q.id]); this.sel = node !== undefined ? clamp(node, 0, C.nodes.length) : n < 0 ? C.nodes.length : n; this.hx = this.pos(this.sel)[0]; this.msg = null; save2.at = 'city';
-    const s = save2.stat; if (!s.tips || typeof s.tips !== 'object') s.tips = {}; if (this.ch === save2.ch) for (const [k, on, l, f] of TIPS) if (!s.tips[k] && on()) { s.tips[k] = 1; say(l, f); break; } store();
-  },
-  last() { return C_(this.ch).nodes.length; },
-  pos(i) { const n = this.last(); return [56 + i * (368 / n), 206 + (i & 1 ? 8 : -6)]; },
-  open(i) { const C = C_(this.ch); return i === 0 || !!save2.boss[C.boss] || !!save2.done[C.nodes[i - 1].id]; },
-  turn(d) { const n = this.ch + d; if (n < 1 || n > save2.ch) return false; this.ch = n; this.sel = d > 0 ? 0 : this.last(); this.hx = d > 0 ? -30 : VW + 30; beep(); return true; },
-  update() {
-    this.t++; if (this.sel !== this.was) { this.was = this.sel; this.st = 0; } this.st++; this.hx = near(this.hx, this.pos(this.sel)[0], 4); if (this.msg && --this.msg.n <= 0) this.msg = null;
-    if (hit.r) { if (this.sel < this.last()) { this.sel++; beep(); } else this.turn(1); } if (hit.l) { if (this.sel > 0) { this.sel--; beep(); } else this.turn(-1); }
-    if ((hit.d || hit.c) && dealsOpen()) { goto(Deals); return; } if (hit.ok || hit.a || hit.b) this.go();
-  },
-  go() { const C = C_(this.ch), i = this.sel; if (!this.open(i)) { Sound.sfx.dead(); this.msg = { s: 'Сначала предыдущая точка', n: 110 }; return; } playNode(i < this.last() ? C.nodes[i] : { id: C.boss, t: 'boss', name: WHO[bossWho(C.boss)][0] }, this.ch, i); },
-  tap(x, y) { if (y > 236) { if (x < 160 && dealsOpen()) goto(Deals); else if (x > 300) this.go(); return; } if (x < 28 && this.turn(-1) || x > 452 && this.turn(1)) return; for (let i = 0; i <= this.last(); i++) { const [a, b] = this.pos(i); if (Math.abs(x - a) < 30 && Math.abs(y - b) < 38) { if (this.sel === i) this.go(); else { this.sel = i; beep(); } } } },
-  draw() {
-    const C = C_(this.ch), t = this.t, N = this.last(); drawBg(C.bg, C.cam + t * .12, t, {}); c.fillStyle = 'rgba(14,8,26,.34)'; c.fillRect(0, 0, VW, FLOOR); c.fillStyle = 'rgba(14,8,26,.5)'; c.fillRect(0, FLOOR, VW, VH);
-    // дорожка: пунктир от узла к узлу, пройденное светится
-    for (let i = 0; i < N; i++) { const [x0, y0] = this.pos(i), [x1, y1] = this.pos(i + 1), on = this.open(i + 1); for (let k = 0; k <= 12; k++) { const q = k / 12, x = x0 + (x1 - x0) * q, y = y0 + (y1 - y0) * q + 12; c.fillStyle = INK; c.fillRect(Math.round(x) - 3, Math.round(y) - 2, 7, 5); c.fillStyle = on ? '#ffd84a' : '#6a6080'; c.fillRect(Math.round(x) - 2, Math.round(y) - 1, 5, 3); } }
-    for (let i = 0; i <= N; i++) {
-      const [x, y] = this.pos(i), op = this.open(i), on = i === this.sel, boss = i === N, n = C.nodes[i], did = boss ? save2.boss[C.boss] : save2.done[n.id], r = (boss ? 22 : 16) + (on ? Math.round(1 + Math.sin(t / 9)) : 0), Y = y - (boss ? 6 : 0);
-      c.fillStyle = on ? '#ffffff' : INK; c.fillRect(x - r - 2, Y - r - 2, r * 2 + 4, r * 2 + 4); c.fillStyle = INK; c.fillRect(x - r, Y - r, r * 2, r * 2); c.fillStyle = !op ? '#4a4460' : boss ? WHO[bossWho(C.boss)][1] : { mini: '#2e8ab0', ride: '#d88a2a' }[n.t] || '#c04a38'; c.fillRect(x - r + 1, Y - r + 1, r * 2 - 2, r * 2 - 2); c.fillStyle = 'rgba(255,255,255,.22)'; c.fillRect(x - r + 1, Y - r + 1, r * 2 - 2, 3);
-      if (boss) { const w = bossWho(C.boss); if (PORTRAIT[w]) { c.save(); c.beginPath(); c.rect(x - 20, Y - 20, 40, 40); c.clip(); PORTRAIT[w](Math.round(x - 24), Y - 23, t); c.restore(); if (!op) { c.fillStyle = 'rgba(20,12,36,.82)'; c.fillRect(x - 20, Y - 20, 40, 40); } } }
-      else { const im = n.mini && typeof arcIcon === 'function' && arcIcon(n.mini) || propImg(n.id === 'lift' ? 'crate' : ICON[n.mini || n.t]), q = Math.min(1, 28 / im.width, 28 / im.height); c.globalAlpha = op ? 1 : .3; c.drawImage(im, Math.round(x - im.width * q / 2), Math.round(y - im.height * q / 2), im.width * q, im.height * q); c.globalAlpha = 1; if (did) starRow(x - 13, y + r + 4, save2.stars[n.id] || 0); }
-      if (did) { c.fillStyle = INK; c.fillRect(x + r - 8, Y - r - 4, 13, 12); c.fillStyle = '#6ac84a'; c.fillRect(x + r - 7, Y - r - 3, 11, 10); c.fillStyle = '#ffffff'; for (const [a, b] of [[-5, 1], [-4, 2], [-3, 3], [-2, 2], [-1, 1], [0, 0], [1, -1]]) c.fillRect(x + r + a, Y - r + b, 2, 2); }
-    }
-    { const mv = Math.abs(this.hx - this.pos(this.sel)[0]) > 2, x = clamp(this.hx - (this.sel === N ? 42 : 32), 18, 462); shadowMap(x, 218); drawHeroFrame(mv ? 4 + (t >> 3) % 4 : (t >> 5) & 1, x, 216, 1); }
-    // шапка: глава и маршрут
-    c.fillStyle = 'rgba(18,10,28,.88)'; c.fillRect(0, 0, VW, 40); text(c, tr('Глава ') + this.ch, 10, 7, '#c8b8d8'); text(c, C.name, 10, 19, '#ffd84a', { scale: 2 });
-    for (let i = 1; i <= CH_N; i++) { const x = 326 + i * 16, on = i === this.ch, dn = save2.boss[C_(i).boss]; c.fillStyle = INK; c.fillRect(x - 6, 22, 12, 12); c.fillStyle = dn ? '#6ac84a' : i === save2.ch ? '#ffd84a' : '#4a4060'; c.fillRect(x - 5, 23, 10, 10); if (on) { c.fillStyle = '#ffffff'; c.fillRect(x - 6, 36, 12, 2); } } if (dealsOpen()) { const s = String(save2.rub); text(c, s, 446, 7, '#ffe08a', { align: 'right' }); propAt('coin', 456, 10, 0); }
-    if (this.ch > 1) text(c, '←', 4, 120, '#ffffff', { scale: 2, shadow: INK }); if (this.ch < save2.ch) text(c, '→', 460, 120, '#ffffff', { scale: 2, shadow: INK });
-    // имя выбранной точки
-    const n = C.nodes[this.sel], op = this.open(this.sel), nm = n ? n.name : op ? WHO[bossWho(C.boss)][0] : '???', w = Math.max(tr(nm).length * 16, 150, this.msg ? tr(this.msg.s).length * 8 : 0) + 30; panel(240 - w / 2, 58, w, 40); text(c, nm, 240, 64, '#2a1c30', { align: 'center', scale: 2 }); text(c, this.msg ? this.msg.s : n ? { fight: 'драка', ride: 'драка на ходу', mini: 'мини-игра' }[n.t] : 'босс', 240, 84, this.msg ? '#c8283a' : '#8a6a5a', { align: 'center' });
-    { const op2 = this.open(this.sel), z = this.st > 1200 ? 'wait' : op2 ? n ? n.id : C.boss : 'shut', u = SLOTH[z]; if (u && this.st > 14) { const sx = this.st > 1200 ? 28 : 26; c.drawImage(ART.sloth[0], sx, 136); propAt('sleepZ', sx + 32, 136 - (t >> 2) % 14, 0); const l = wrap(tr(u), 34), w2 = Math.max(...l.map(k => k.length)) * 8 + 12, h2 = l.length * 11 + 8; c.fillStyle = INK; c.fillRect(63, 131, w2 + 2, h2 + 2); c.fillStyle = '#fff4dc'; c.fillRect(64, 132, w2, h2); l.forEach((k, i) => text(c, k, 70, 137 + i * 11, '#2a1c30')); } }
-    const ln = n && n.t === 'mini' ? '' : chargeLine(tr('В бой: ')); if (ln) text(c, ln, 240, 104, '#a8e85c', { align: 'center', shadow: INK });
-    c.fillStyle = 'rgba(18,10,28,.88)'; c.fillRect(0, 246, VW, 24); if (dealsOpen()) { const can = TREE.some(q => !save2.tree.includes(q.id) && treeOpen(q) && save2.rub >= q.c); text(c, (TOUCH ? '' : tr('ВНИЗ') + ': ') + tr('лавка') + (can ? ' !' : ''), 12, 254, can && t & 16 ? '#ffd84a' : '#fff4dc'); } text(c, hintKeys('{ok}: играть'), 468, 254, op ? '#a8e85c' : '#6a6080', { align: 'right' });
-  },
-  state() { return { sel: this.sel, c: this.ch }; },
-};
+// Сама карта (City) лежит в map.js, её рисунок в map-art.js
 // Подсказки ленивца: каждая один раз, когда новое действительно открылось
 const TIPS = [
   ['deals', () => save2.ch >= 2 && !save2.tree.length && save2.rub >= 120, [['sloth', 'Купите что-нибудь. Рубли давят на лапу.']], () => goto(Deals)],
@@ -251,8 +211,7 @@ const Deals = {
     const q = this.next(this.b); text(c, !q || this.done > 0 ? '' : save2.rub >= q.c ? hintKeys('{a}: купить') : tr('Не хватает рублей: ') + (q.c - save2.rub), 240, 228, q && save2.rub >= q.c ? '#a8e85c' : '#ff9a8a', { align: 'center', shadow: INK }); text(c, hintKeys('{b}: на карту'), 240, 252, '#c8b8d8', { align: 'center' });
   },
 };
-addTR(`Иди по дорожке до босса. Проиграл мини-игру? Не беда, путь открыт.|Follow the path to the boss. Lost a mini-game? No matter, the way is open.|Sigue el camino hasta el jefe. ¿Perdiste un minijuego? No importa.
-Сначала предыдущая точка|Previous stop first|Antes, el punto anterior
+addTR(`Сначала предыдущая точка|Previous stop first|Antes, el punto anterior
 Купите что-нибудь. Рубли давят на лапу.|Buy something. The money's heavy.|Compre algo. El dinero pesa.
 В меню открылись «Режимы». Там дерутся без повода. Я бы лёг.|"Modes" are open in the menu. People fight there for no reason. I'd lie down.|Hay «Modos» en el menú. Ahí se pelean sin motivo. Yo me tumbaría.
 драка на ходу|brawl on the move|pelea en marcha
@@ -270,7 +229,7 @@ addTR(`Иди по дорожке до босса. Проиграл мини-и�
 Удар|Punch|Golpe
 Друзья|Friends|Amigos`);
 addTR(`Глава |Chapter |Capítulo 
-← → или палец: веди бригаду в те ворота, где число больше.|← → or finger: lead the crew through the gate with the bigger number.|← → o el dedo: lleva la cuadrilla a la puerta con el número mayor.
+{l} {r} или палец: веди бригаду в те ворота, где число больше.|{l} {r} or finger: lead the crew through the gate with the bigger number.|{l} {r} o el dedo: lleva la cuadrilla a la puerta con el número mayor.
 Огонь идёт сам.|They fire on their own.|Disparan solos.`);
 addTR(`Глава |Chapter |Capítulo 
 КУПЛЕНО!|BOUGHT!|¡COMPRADO!
@@ -301,7 +260,6 @@ addTR(`НИКИТА 2|NIKITA 2|NIKITA 2
 Глава |Chapter |Capítulo 
 драка|brawl|pelea
 мини-игра|mini-game|minijuego
-ВНИЗ|DOWN|ABAJO
 ПОБЕДА!|VICTORY!|¡VICTORIA!
 В ДРУГОЙ РАЗ|NEXT TIME|OTRA VEZ SERÁ
 Рубли|Roubles|Rublos

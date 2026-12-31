@@ -273,7 +273,7 @@
     if (ph === 'move') { if (q && G.drag) [G.r, G.k] = q; if (G.drag && G.drag.id === id) { G.drag.x = x; G.drag.y = y; if (y > 54) G.drag.far = true; } return; }
     if (G.drag && G.drag.id === id) { const d = G.drag; G.drag = null; if (d.far && q) { [G.r, G.k] = q; act(...q); } }
   }
-  function key(code, rep) { if (G && G.meet && code === 'Escape') { if (!rep) skipMeets(); return true; } if (G && G.meet) return false; const m = /^(?:Digit|Numpad)(\d)$/.exec(code); if (!m || !G) return false; if (!rep) { const i = +m[1] - 1; if (G.cards[i]) { pickCard(i); if (G.r < 0) G.r = 0; } } return true; }
+  function key(code, rep) { if (G && G.meet && code === 'Escape') { if (!rep) skipMeets(); return true; } if (G && G.meet || Keys.used(code)) return false; const m = /^(?:Digit|Numpad)(\d)$/.exec(code); if (!m || !G) return false; if (!rep) { const i = +m[1] - 1; if (G.cards[i]) { pickCard(i); if (G.r < 0) G.r = 0; } } return true; }
 
   const WARM = [() => bg()]; for (const f of [0, 1]) { for (const n of [0, 1, 2, 3, 4]) WARM.push(() => fit2(ART_D.coffee(f, n), .75)); for (const d of [0, 1, 2]) WARM.push(() => { fit2(ART_D.sloth(d, f), .75); fit2(ART_D.rack(d, f), .75); }); }
   for (const m of [0, 1, 2, 3, 4]) { WARM.push(() => fit2(ART_D.gena(m), .75), () => { for (const v of [0, 1, 2]) fit2(ART_D.bug(v, m), .75); }, () => { for (const v of [3, 4]) fit2(ART_D.mini(v, m), .75); fit2(ART_D.twin(m), .75); }, () => { fit2(ART_D.fri(m, 0), .75); fit2(ART_D.fri(m, 1), .75); }); }
@@ -446,7 +446,7 @@
 
   Mini2.night = { prize: 'Награда: рубли и фляжки в следующий бой',
     name: 'ПОДНИМИ ПРОД', music: 'm_night', bg: '#1c2446', over: null,
-    rules: ['Ставь друзей на линии. Не пускай багов к серверу.', TOUCH ? 'Тап по карточке, потом по клетке.' : 'Проще мышью: кликни друга, потом клетку.', ...(TOUCH ? [] : ['Стрелки: клетка. {b}: карточка. {a}: поставить.'])],
+    rules: ['Ставь друзей на линии. Не пускай багов к серверу.', TOUCH ? 'Тап по карточке, потом по клетке.' : 'Проще мышью: кликни друга, потом клетку.', ...(TOUCH ? [] : ['{move}: клетка. {b}: карточка. {a}: поставить.'])],
     start, step, draw, touch, key, use: (id, r, k) => use(id, r, k), act: (r, k) => act(r, k), hint: id => hint(id), CARD, EN, MEET, get how() { return how; },
     lab: { RAMP, tone, ball, cyl, lay, limb, memo, slothLie, fit2, put, rect, frameBox, shade, zz: () => O.zz(), H },
   };
@@ -488,7 +488,7 @@ addTR(`ПОДНИМИ ПРОД|GET THE SITE UP|LEVANTA LA WEB
 Вынесет пятерых и попросит кофе|Throws out five, then needs coffee|Echa a cinco y pide café
 Этого уже чинили: станет два!|Fixed before: it'll become two!|Ya lo arreglaron: ¡serán dos!
 СМЕНА ВСЁ!|SHIFT'S OVER!|¡FIN DE TURNO!
-Стрелки: клетка. {b}: карточка. {a}: поставить.|Arrows: cell. {b}: card. {a}: place.|Flechas: casilla. {b}: carta. {a}: poner.
+{move}: клетка. {b}: карточка. {a}: поставить.|{move}: cell. {b}: card. {a}: place.|{move}: casilla. {b}: carta. {a}: poner.
 Тап по карточке, потом по клетке.|Tap a card, then a cell.|Toca una carta y luego una casilla.
 Кофемашина|Coffee machine|Cafetera
 варит кофе: на него зовут друзей|brews coffee: it buys friends|hace café: con él llamas amigos

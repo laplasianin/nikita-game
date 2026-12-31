@@ -1,11 +1,11 @@
 // Босс 5: Эдуард Бодряк, король энергетиков в роботе-банке. Механика: ритм. Всё происходит по долям Sound.beat().
-// Вместо здоровья БОДРОСТЬ: сбивается ударами; нажал удар в пределах ±.18 доли — «В ТАКТ!» и вдвое больше, мимо — вполовину.
-// Крупный метроном на полу и малый под героем сходятся к доле: играть можно без звука.
+// Вместо здоровья БОДРОСТЬ: сбивается ударами; нажал удар рядом с долей (win) — «В ТАКТ!» и вдвое больше, мимо — две трети.
+// Урок в начале (mode fight, S.les): босс не нападает, пока игрок трижды не нажмёт в такт или не пройдёт 28 долей. Показ один: клавиша над головой (drawKey), круг сжимается к ней на долю. Играть можно без звука.
 // Фаза 1: лазеры по линиям (за два удара), колонки толкают волнами. Фаза 2: плитки шахматкой, Эдуард скачет сам и мечет банки.
 // Фаза 3: то бешено ускоряется, то зевает. Добивание: колыбельная из 8 нот (нужно 5), с каждой гаснут окна города.
 {
-  const BX = 240, BZ = 3, LANES = [7, 21, 35, 49, 63], TW = 60, TH = 70 / 3, WIN = .18;
-  const D3 = (a, b, q) => [a, b, q][W.diff];
+  const BX = 240, BZ = 3, LANES = [7, 21, 35, 49, 63], TW = 60, TH = 70 / 3;
+  const D3 = (a, b, q) => [a, b, q][W.diff], win = () => D3(.3, .26, .21); // сколько доли прощаем
   const art = typeof Bodryak !== 'undefined' ? Bodryak : null, white = im => typeof whiteOf === 'function' ? whiteOf(im) : im;
   let S = { mode: 'off' }, B;
   { // быстрые версии темы и колыбельная (своя мелодия)
@@ -18,16 +18,18 @@
   const total = () => S.body.hp / S.body.max;
 
   // --- Урон: такт решает ---
-  const judge = h => !!h && h.bOff !== undefined && Math.abs(h.bOff) <= WIN;
+  const judge = h => !!h && h.bOff !== undefined && Math.abs(h.bOff) <= win();
   function groove(ok, h, x, y, z) {
     W.fx = W.fx.filter(q => !q.beat); // на экране одно слово про такт: новое сменяет прежнее
     if (ok) { S.good++; S.streak++; S.pulse = 1; Sound.sfx.pick(Math.min(12, S.streak)); fx(S.streak > 3 ? 'В ТАКТ! ×' + S.streak : 'В ТАКТ!', x, y, z, 34, { beat: 1, txt: S.streak > 7 ? '#ff7ac0' : '#bcf02c' }); fx(drawBurst, x, y - 14, z - 1, 14); if (h && S.streak % 4 === 0) h.courage = Math.min(100, h.courage + 8); if (S.streak === 8) { banner('КАЧАЕТ!', 60, '#bcf02c'); Sound.sfx.cheer(); } }
-    else { S.bad++; S.streak = 0; if (S.bad % 3 === 1) fx('мимо такта', x, y, z, 34, { beat: 1, txt: '#a8a0c0' }); }
+    else { S.bad++; S.streak = 0; if (S.bad % 3 === 1) fx(late(h) ? 'ПОЗДНО' : 'РАНО', x, y, z, 34, { beat: 1, txt: '#ffb0a0' }); }
+    if (!S.les) S.help = ok ? Math.max(0, S.help - 1) : Math.min(10, S.help + 1); // сбивается — большая клавиша возвращается
   }
+  const late = h => !!h && h.bOff > 0;
   function drawBurst(x, y, k) { c.globalAlpha = 1 - k; c.fillStyle = '#bcf02c'; for (let i = 0; i < 10; i++) { const a = i * .628, r = 8 + k * 26; c.fillRect(Math.round(x + Math.cos(a) * r) - 1, Math.round(y + Math.sin(a) * r) - 1, 4, 4); } c.globalAlpha = 1; }
   function takeHit(h, e, man) {
     if (S.mode !== 'fight') return false; if (S.phase === 1 && !man) { if (h.type === 'melee') { Sound.sfx.clank(); S.emptyT = 50; if (S.empty++ % 6 === 0) say1('Я СНАРУЖИ!', 90); } return false; }
-    const s = h.shot, src = h.src && h.src.team === 'h' ? h.src : hero(), ok = s && s.ok !== undefined ? s.ok : judge(src); h.dmg *= (ok ? 2 : .33) * (1 + Math.min(.75, W.falls * .15)); /* поблажка после поражений: кто не слышит ритм, тоже дойдёт */ h.stop = ok ? 3 : 1; if (s) { h.dmg *= 1.2; S.hurtT = 24; }
+    const s = h.shot, src = h.src && h.src.team === 'h' ? h.src : hero(), ok = s && s.ok !== undefined ? s.ok : judge(src); h.dmg *= (ok ? 2 : .66) * (1 + Math.min(.75, W.falls * .15)); /* поблажка после поражений: кто не слышит ритм, тоже дойдёт */ h.stop = ok ? 3 : 1; if (s) { h.dmg *= 1.2; S.hurtT = 24; }
     if (S.tired) h.dmg *= 1.5; if (man && e.stun > 0) h.dmg *= 1.6; const x = man ? e.x : clamp(src ? src.x + src.face * 20 : BX, BX - 60, BX + 60); groove(ok, src, x, man ? 66 : 62, man ? e.z + 2 : 40); S.kick = ok ? 8 : 3; if (ok) { shake(3); S.hurtT = Math.max(S.hurtT, 12); }
     if (man) { if (e.stun <= 0 && !(e.fresh > 0)) e.sore = (e.sore || 0) + Math.max(8, Math.min(20, h.dmg)); if (e.sore > 60 && e.stun <= 0) { e.sore = 0; e.stun = 90; e.fresh = 420; e.aim = false; e.hop = 1; e.y = 0; e.vy = 0; Sound.sfx.boing(); sayUp(e, 'УКАЧАЛО...', 90); } } else fx('hit', x, 34, 50, 10, { big: ok });
   }
@@ -74,7 +76,7 @@
 
   // --- Партитура: что происходит на каждой доле ---
   function onBeat(n) {
-    S.n = n; S.pump = 1; if (S.mode !== 'fight') return; const q = S.q++;
+    S.n = n; S.pump = 1; if (S.mode !== 'fight') return; if (S.les) { if (++S.les.n > 28) endLesson(); return; } const q = S.q++;
     if (S.phase === 0) { const k = q % 16; if (q < 4) return; if (k === 0 || k === 8) lasers(D3(1, 2, 3)); else if (k === 4) pump(q & 16 ? 1 : -1); else if (k === 5 && W.diff) pump(q & 16 ? -1 : 1, 3); else if (k === 11 && q > 16) lasers(D3(1, 2, 3)); else if (k === 13 && q > 16) { pump(-1); if (W.diff === 2) pump(1); } if (k === 2 && rng() < .6) say1(inTurn(CRY0)); }
     else if (S.phase === 1) { hopMan(); const g = D3(8, 6, 5); if (q > 4 && q % g === 0) tiles((q / g) & 1, D3(4, 3, 3)); }
     else { // 12 долей бешенства, 8 долей зевоты
@@ -83,6 +85,9 @@
       if (k === 12) { S.tired = 1; say1('УА-А-А-АХ...', 160); Sound.sfx.tape(); banner('ЗЕВАЕТ! БЕЙ!', 70, '#bcf02c'); } if (S.tired && k % 3 === 1) yawn();
     }
   }
+  function endLesson() { const g = S.les.got; S.les = null; S.q = 0; S.help = 4; banner(g >= 3 ? 'ЕСТЬ РИТМ!' : 'ЛАДНО, БЕЙ КАК УМЕЕШЬ!', 80, '#bcf02c'); Sound.sfx.cheer(); say1('ДОБРОЕ ВЧЕРА!'); }
+  // Нажатия урока считаются и мимо босса: учим такту, а не дистанции
+  function lesson() { const L = S.les, o = off(S.b); if (L.cd > 0) L.cd--; if (L.n < 1) return; for (const p of pads) if (p.hit.a && !L.cd) { L.cd = 8; const h = W.heroes[p === pads[0] ? 0 : 1] || W.heroes[0]; if (Math.abs(o) <= win()) { L.got++; L.word = 'В ТАКТ!'; L.col = '#bcf02c'; Sound.sfx.pick(L.got * 3); fx(drawBurst, h.x, 60, h.z, 14); if (L.got >= 3) { L.n = Math.max(L.n, 27); } } else { L.word = o > 0 ? 'ПОЗДНО' : 'РАНО'; L.col = '#ffb0a0'; } L.wt = 40; } if (L.wt > 0) L.wt--; }
   function yawn() { for (let i = 0; i < 6; i++) fx(drawZ, BX - 10 + i * 4, 100, 60, 70 + i * 6, { vx: (i - 2.5) * .5, vy: .5, s: 1 + (i % 3) }); }
   function drawZ(x, y, k, f) { c.globalAlpha = 1 - k; text(c, 'Z', x + Math.sin(k * 9) * 4, y, '#c8e8ff', { scale: f.s, line: '#3a2070' }); c.globalAlpha = 1; }
 
@@ -113,7 +118,7 @@
     // from — фаза, до которой уже дошли: после поражения без вступления, сразу в бой
     start(_, from = 0) {
       W.items = W.items.filter(i => i.name === 'coin'); const again = W.falls > 0 || from > 0; this.phase = from; for (const h of W.heroes) { h.draw = drawHero2; h.bOff = undefined; h.face = 1; if (!again) { h.st = 'script'; h.pose = 0; } }
-      S = { mode: again ? 'fight' : 'intro', t: 0, phase: from, song: SONG[from], b: 0, n: -1, q: 0, hurtT: 0, kick: 0, pulse: 0, pump: 0, good: 0, bad: 0, streak: 0, tired: 0, empty: 0, pumps: [], tl: null, man: null, ghost: [], sleep: 0, sleepTo: 0, talk: null, lz: -9, notes: [], strum: 0, sync: true };
+      S = { mode: again ? 'fight' : 'intro', t: 0, phase: from, song: SONG[from], b: 0, n: -1, q: 0, hurtT: 0, kick: 0, pulse: 0, pump: 0, good: 0, bad: 0, streak: 0, tired: 0, empty: 0, pumps: [], tl: null, man: null, ghost: [], sleep: 0, sleepTo: 0, talk: null, lz: -9, notes: [], strum: 0, sync: true, help: 6, les: null };
       S.body = addEnt({ kind: 'boss', boss: true, heavy: true, noStagger: true, fixed: true, noShadow: true, team: 'e', hp: D3(800, 1100, 1250), w: 66, ht: 150, x: BX, z: 4, dz: 20, inv: again ? 0 : 999, step() {}, draw: drawRobot, onHit: (h, e) => takeHit(h, e, false), onDead(e) { e.hp = 1; return false; }, onSolo(e) { if (S.mode !== 'fight') return; if (S.phase !== 1) { e.hp = Math.max(1, e.hp - 34); e.flash = 6; } S.hurtT = 50; S.streak += 4; } });
       if (from) S.body.hp = Math.round(S.body.max * THR[from - 1]); if (from === 1) mkMan(); if (again) say1(L0('Я НЕ СПАЛ! Я ТЕБЯ ЖДАЛ!|I WASN\'T ASLEEP! I WAS WAITING!|¡NO DORMÍA! ¡TE ESPERABA!')); W.botTarget = botTarget;
     },
@@ -121,28 +126,38 @@
       if (S.sync) { S.sync = false; if (S.phase) song(SONG[S.phase]); } // движок включает тему после start, поэтому быструю версию ставим здесь
       S.t++; const b = Sound.beat(); if (b < S.b - .5) S.n = Math.floor(b) - 1; S.b = b; const n = Math.floor(b); if (n > S.n) onBeat(n);
       if (S.hurtT > 0) S.hurtT--; if (S.kick > 0) S.kick -= .8; S.pulse *= .9; S.pump *= .88; if (S.talk && --S.talk.n <= 0) S.talk = null; S.sleep = near(S.sleep, S.sleepTo, .008); for (const g of S.ghost) g.t--; S.ghost = S.ghost.filter(g => g.t > 0);
-      if (S.mode === 'intro') { const L = 250; if (S.t > 14 && pads.some(p => p.hit.a || p.hit.b || p.hit.ok)) S.t = Math.max(S.t, L - 6); if (art && S.t < 60 && S.t % 2) { const i = S.t >> 1; if (i < 24) art.robot(Math.floor(i / 8), i & 1, art.MOODS[(i >> 1) & 3]); } if (S.t === 100) { shake(12); Sound.sfx.stomp(); flash('#bcf02c', 12); } if (S.t >= L) { S.mode = 'fight'; S.q = 0; S.body.inv = 0; for (const h of W.heroes) if (h.st === 'script') { h.st = 'walk'; h.t = 0; } say1('ДОБРОЕ ВЧЕРА!'); } return; }
+      if (S.mode === 'intro') { const L = 250; if (S.t > 14 && pads.some(p => p.hit.a || p.hit.b || p.hit.ok)) S.t = Math.max(S.t, L - 6); if (art && S.t < 60 && S.t % 2) { const i = S.t >> 1; if (i < 24) art.robot(Math.floor(i / 8), i & 1, art.MOODS[(i >> 1) & 3]); } if (S.t === 100) { shake(12); Sound.sfx.stomp(); flash('#bcf02c', 12); } if (S.t >= L) { S.mode = 'fight'; S.q = 0; S.body.inv = 0; for (const h of W.heroes) if (h.st === 'script') { h.st = 'walk'; h.t = 0; } S.les = { n: 0, got: 0, cd: 0, wt: 0, word: '', col: '' }; } return; }
       if (S.mode === 'trans') return stepTrans(); if (S.mode === 'lull') return stepLull(); if (S.mode === 'sleep') return stepSleep(); if (S.mode === 'done') return;
-      for (const z of W.zones) sync(z); stepPumps(); stepTiles(); for (const s of W.shots) if (s.team === 'h' && s.ok === undefined) s.ok = judge(s.src);
+      if (S.les) { lesson(); S.body.hp = Math.max(S.body.hp, S.body.max * .8); } for (const z of W.zones) sync(z); stepPumps(); stepTiles(); for (const s of W.shots) if (s.team === 'h' && s.ok === undefined) s.ok = judge(s.src);
       if (S.body.hp <= S.body.max * THR[S.phase] || S.body.hp <= 1) return S.phase === 2 ? lull(true) : nextPhase();
     },
     drawBack() {
-      const b = Sound.beat(), f = b - Math.floor(b), hot = Math.abs(off(b)) <= WIN, lul = S.mode === 'lull';
+      const b = Sound.beat(), f = b - Math.floor(b), hot = Math.abs(off(b)) <= win(), lul = S.mode === 'lull';
       if (S.mode === 'fight' || S.mode === 'trans') { c.globalAlpha = .1 * (1 - f); c.fillStyle = ['#bcf02c', '#ff48d0', '#7e3cd0'][S.phase]; c.fillRect(-9, FLOOR, 498, 100); c.globalAlpha = 1; }
       if (S.mode === 'fight' && (S.phase === 1 || S.tl)) drawTiles(f);
-      if (S.mode === 'fight' || S.mode === 'trans') { // метроном: кольцо сходится к доле
-        const y = FLOOR + 46, r0 = 26; ring(BX, y, r0 + (1 - f) * 74, 3, hot ? '#ffffff' : '#bcf02c', .25 + f * .65); ring(BX, y, r0 + 3 + S.pulse * 14, hot ? 5 : 2, hot ? '#e6ff70' : '#7e3cd0', .9); c.globalAlpha = hot ? .55 : .16; c.fillStyle = hot ? '#e6ff70' : '#7e3cd0'; ell(BX, y, r0, r0 * .32); c.globalAlpha = 1;
-        for (const h of W.heroes) if (live(h)) ring(h.x, FLOOR + h.z, 13 + (1 - f) * 17, 2, hot ? '#ffffff' : '#bcf02c', .3 + f * .6); }
+      if (S.mode === 'fight' || S.mode === 'trans') { // под героем метка доли, когда большая клавиша уже не нужна
+        for (const h of W.heroes) if (live(h) && !bigKey()) ring(h.x, FLOOR + h.z, 13 + (1 - f) * 17, 2, hot ? '#ffffff' : '#bcf02c', .3 + f * .6); }
       if (S.mode !== 'intro' && S.mode !== 'sleep' && !lul && art) for (const s of [-1, 1]) { const p = S.pumps.find(q => q.side === s), k = p ? 1 + .16 * Math.abs(Math.sin(b * Math.PI * 2)) : 1 + .04 * (1 - f), im = art.speaker(p ? Math.floor(b * 4) & 1 : f < .3 ? 1 : 0), x = s < 0 ? 22 : 458; for (let j = 0; j < 2; j++) c.drawImage(im, Math.round(x - 21 * k), Math.round(FLOOR + 6 - j * 42 - 44 * k), Math.round(42 * k), Math.round(44 * k)); if (p) for (let i = 0; i < 4; i++) if ((Math.floor(b * 4) + 4 - i) % 4 === 0 || p.fire - b < .5) text(c, s < 0 ? '→' : '←', x - s * (34 + i * 20), FLOOR + 30, '#ff3a4a', { align: 'center', scale: 2, line: INK }); }
     },
     sprites() { return S.ghost.map(g => ({ x: g.x, z: g.z, y: 0, draw(x, y) { if (!art) return; c.globalAlpha = g.t / 28; drawSpr(art.man(1), x, y - 6, 21, 57, g.face); c.globalAlpha = 1; } })); },
-    drawFront() { if (S.talk && S.mode !== 'intro') bubble(S.phase === 1 && S.man ? S.man.x : BX + 96, 78, S.talk.s, 4); if (S.mode === 'lull') drawLull(); if (S.mode === 'sleep') { c.globalAlpha = .35 * clamp(S.t / 60, 0, 1); c.fillStyle = '#0c1030'; c.fillRect(-9, -9, 498, 290); c.globalAlpha = clamp((S.t - 30) / 40, 0, 1); text(c, 'ТШШШ...', 240, 196, '#c8e8ff', { align: 'center', scale: 4, line: '#1a1440', wave: S.t * .05 }); c.globalAlpha = 1; } if (S.mode === 'intro') drawIntro(); },
+    drawFront() { if (bigKey() && !(W.ban && W.ban.n > 0 && !S.les)) for (const h of W.heroes) if (live(h)) drawKey(h); if (S.talk && S.mode !== 'intro') bubble(S.phase === 1 && S.man ? S.man.x : BX + 96, 78, S.talk.s, 4); if (S.mode === 'lull') drawLull(); if (S.mode === 'sleep') { c.globalAlpha = .35 * clamp(S.t / 60, 0, 1); c.fillStyle = '#0c1030'; c.fillRect(-9, -9, 498, 290); c.globalAlpha = clamp((S.t - 30) / 40, 0, 1); text(c, 'ТШШШ...', 240, 196, '#c8e8ff', { align: 'center', scale: 4, line: '#1a1440', wave: S.t * .05 }); c.globalAlpha = 1; } if (S.mode === 'intro') drawIntro(); },
     hud() {
-      if (S.mode === 'fight') { const b = Sound.beat(), hot = Math.abs(off(b)) <= WIN; for (let i = 0; i < 4; i++) { const on = (Math.floor(b + WIN) & 3) === i; c.fillStyle = INK; c.fillRect(366 + i * 13, 247, 11, 11); c.fillStyle = on ? hot ? '#ffffff' : '#bcf02c' : '#3a2a5a'; c.fillRect(367 + i * 13, 248, 9, 9); } if (S.streak > 2) text(c, '×' + S.streak, 422, 249, '#bcf02c', { shadow: INK }); }
-      if (W.ban && W.ban.n > 0) return; let s = ''; if (S.mode === 'fight') { if (S.phase === 0 && S.good < 5) s = 'КОЛЬЦО СОШЛОСЬ: ЖМИ {a}! В ТАКТ ВДВОЕ СИЛЬНЕЕ'; else if (S.phase === 1 && S.q < 24) s = 'ЛОВИ ЭДУАРДА! БАНКИ ОТБИВАЙ: {a}'; } if (s) text(c, hintKeys(s), 240, 226, '#ffe870', { align: 'center', line: INK });
+      if (S.mode === 'fight') { const b = Sound.beat(), hot = Math.abs(off(b)) <= win(); for (let i = 0; i < 4; i++) { const on = (Math.floor(b + win()) & 3) === i; c.fillStyle = INK; c.fillRect(366 + i * 13, 247, 11, 11); c.fillStyle = on ? hot ? '#ffffff' : '#bcf02c' : '#3a2a5a'; c.fillRect(367 + i * 13, 248, 9, 9); } if (S.streak > 2) text(c, '×' + S.streak, 422, 249, '#bcf02c', { shadow: INK }); }
+      if (W.ban && W.ban.n > 0) return; let s = ''; if (S.mode === 'fight') { if (S.les) { drawLesson(); return; } if (S.phase === 0 && S.good < 5) s = 'В ТАКТ БЬЁШЬ СИЛЬНЕЕ'; else if (S.phase === 1 && S.q < 24) s = 'ЛОВИ ЭДУАРДА! БАНКИ ОТБИВАЙ: {a}'; } if (s) text(c, hintKeys(s), 240, 222, '#ffe870', { align: 'center', scale: 1.4, line: INK });
     },
   };
   const ring = (x, y, r, w, col, a) => { c.globalAlpha = clamp(a, 0, 1); c.fillStyle = col; const n = Math.max(20, Math.round(r * 1.1)); for (let i = 0; i < n; i++) { const q = i / n * 6.283; c.fillRect(Math.round(x + Math.cos(q) * r - w / 2), Math.round(y + Math.sin(q) * r * .32 - w / 2), w + 1, w); } c.globalAlpha = 1; };
+  const bigKey = () => S.mode === 'fight' && !S.tired && (!!S.les || S.help > 2);
+  // Клавиша над головой: круг сжимается к ней, на долю она вспыхивает и подпрыгивает
+  function drawKey(h) {
+    const b = Sound.beat(), f = b - Math.floor(b), hot = Math.abs(off(b)) <= win(), k = TOUCH ? '♪' : keyName('a', h.n), kz = k.length < 3 ? 2 : 1.5, hw = Math.max(11, Math.ceil(Type.width(c, k, kz) / 2) + 4), x = Math.round(clamp(h.x, 40, 440)), y = Math.round(Math.max(70, FLOOR + h.z - h.y - 78)), up = hot ? 3 : 0;
+    c.save(); c.lineWidth = 5; c.strokeStyle = INK; const R = 17 + (1 - f) * 26; if (!hot) { c.globalAlpha = .35 + f * .65; c.beginPath(); c.arc(x, y, R, 0, 7); c.stroke(); c.lineWidth = 3; c.strokeStyle = '#bcf02c'; c.beginPath(); c.arc(x, y, R, 0, 7); c.stroke(); } c.globalAlpha = 1;
+    c.fillStyle = INK; c.fillRect(x - hw - 2 - up, y - 13 - up, hw * 2 + 4 + up * 2, 28 + up * 2); c.fillStyle = hot ? '#e6ff70' : '#5a4a7a'; c.fillRect(x - hw - up, y - 11 - up, hw * 2 + up * 2, 20 + up * 2); c.fillStyle = hot ? '#8cb81c' : '#3a2e58'; c.fillRect(x - hw - up, y + 9 + up, hw * 2 + up * 2, 4); c.restore(); text(c, k, x, y - (kz < 2 ? 6 : 9), hot ? '#1c1030' : '#c8b8e8', { align: 'center', scale: kz }); if (hot) text(c, 'ЖМИ!', x > 400 && hw > 11 ? x - hw - 48 : x + hw + 11, y - 7, '#ffffff', { scale: 1.6, line: INK });
+  }
+  function drawLesson() {
+    const L = S.les, s = hintKeys('КРУГ СЖАЛСЯ — ЖМИ {a}'), w = Math.max(Type.width(c, tr('БЕЙ ПОД МУЗЫКУ'), 2), Type.width(c, s, 1.4)) + 30; c.fillStyle = INK; c.fillRect(240 - w / 2 - 2, 6, w + 4, 60); c.fillStyle = '#fff4dc'; c.fillRect(240 - w / 2, 8, w, 56); text(c, 'БЕЙ ПОД МУЗЫКУ', 240, 14, '#7a2ac0', { align: 'center', scale: 2 }); text(c, s, 240, 33, '#2a1c30', { align: 'center', scale: 1.4 });
+    for (let i = 0; i < 3; i++) { c.fillStyle = INK; c.fillRect(215 + i * 18, 49, 13, 12); c.fillStyle = i < L.got ? '#6ac84a' : '#d8ccb8'; c.fillRect(216 + i * 18, 50, 11, 10); } if (L.wt > 0) { const h = W.heroes[0]; text(c, L.word, clamp(h.x, 60, 420), FLOOR + h.z + 8, L.col, { align: 'center', scale: 1.8, line: INK }); }
+  }
   function drawTiles(f) {
     const t = S.tl, k = t ? clamp((S.b - t.b0) / (t.fire - t.b0), 0, 1) : 0; for (let i = 0; i < 8; i++) for (let j = 0; j < 3; j++) { const p = (i + j) & 1, x = i * TW, y = Math.round(FLOOR + j * TH), h = Math.round(FLOOR + (j + 1) * TH) - y; let col = p ? '#5a2a9a' : '#2a4a8a', a = .22 + .14 * (1 - f);
       if (t) { if (p === t.par) { if (t.hit) { col = '#ffffff'; a = .85; } else { col = '#ff2a5a'; a = .22 + .5 * k * (.6 + .4 * Math.cos(f * 6.28)); } } else { col = '#3ae07a'; a = .3 + .12 * (1 - f); } } c.globalAlpha = a; c.fillStyle = col; c.fillRect(x + 1, y + 1, TW - 2, h - 2); c.globalAlpha = Math.min(1, a + .3); c.fillRect(x + 1, y + 1, TW - 2, 1); c.fillRect(x + 1, y + 1, 1, h - 2);
@@ -193,7 +208,13 @@ addTR(`БОДРОСТЬ ЭДУАРДА|EDUARD'S PEP|ENERGÍA DE EDUARD
 КОРОЛЬ ЭНЕРГЕТИКОВ. ТРЕТИЙ ГОД НЕ СПИТ|ENERGY DRINK KING. AWAKE FOR THREE YEARS|REY DE LAS ENERGÉTICAS. TRES AÑOS SIN DORMIR
 НЕ СПАТЬ! НЕ СПАТЬ!|STAY AWAKE! AWAKE!|¡NADA DE DORMIR!
 В ТАКТ!|ON BEAT!|¡A RITMO!
-мимо такта|off beat|a destiempo
+РАНО|TOO SOON|PRONTO
+ПОЗДНО|TOO LATE|TARDE
+ЖМИ!|NOW!|¡YA!
+БЕЙ ПОД МУЗЫКУ|HIT TO THE MUSIC|PEGA CON LA MÚSICA
+КРУГ СЖАЛСЯ — ЖМИ {a}|CIRCLE CLOSES — PRESS {a}|SE CIERRA EL CÍRCULO — PULSA {a}
+ЕСТЬ РИТМ!|YOU GOT RHYTHM!|¡TIENES RITMO!
+ЛАДНО, БЕЙ КАК УМЕЕШЬ!|FINE, HIT YOUR OWN WAY!|¡VALE, PEGA COMO SEPAS!
 КАЧАЕТ!|GROOVY!|¡QUÉ RITMO!
 Я СНАРУЖИ!|I'M OUT HERE!|¡ESTOY AQUÍ FUERA!
 ПУСТО|EMPTY|VACÍO
@@ -217,7 +238,7 @@ addTR(`БОДРОСТЬ ЭДУАРДА|EDUARD'S PEP|ENERGÍA DE EDUARD
 ТОЛЬКО НЕ КОЛЫБЕЛЬНУЮ!.. МАМ?|NOT THE LULLABY!.. MUM?|¡LA NANA NO!.. ¿MAMÁ?
 ПОЧТИ УСНУЛ. ЕЩЁ РАЗ!|NEARLY ASLEEP. AGAIN!|CASI DORMIDO. ¡OTRA VEZ!
 ТШШШ...|SHHH...|SHHH...
-КОЛЬЦО СОШЛОСЬ: ЖМИ {a}! В ТАКТ ВДВОЕ СИЛЬНЕЕ|RING CLOSES: PRESS {a}! ON BEAT HITS DOUBLE|SE CIERRA EL ARO: ¡{a}! A RITMO PEGA EL DOBLE
+В ТАКТ БЬЁШЬ СИЛЬНЕЕ|ON BEAT HITS HARDER|A RITMO PEGAS MÁS
 ЛОВИ ЭДУАРДА! БАНКИ ОТБИВАЙ: {a}|CATCH EDUARD! BAT THE CANS BACK: {a}|¡ATRAPA A EDUARD! DEVUELVE LATAS: {a}
 НОТА В КРУГЕ: ЖМИ {a}|NOTE IN THE CIRCLE: PRESS {a}|NOTA EN EL CÍRCULO: PULSA {a}
 ХВАТИТ ПЯТИ|FIVE WILL DO|BASTAN CINCO`);
